@@ -1,0 +1,23 @@
+{
+  "portfolio": [
+    {"file":"images/portfolio/dhaka-1.jpg","en":"The quiet before","da":"Stilheden før"},
+    {"file":"images/portfolio/denmark-1.jpg","en":"A room of light","da":"Et rum af lys"},
+    {"file":"images/portfolio/destination-1.jpg","en":"Close enough","da":"Tæt på"},
+    {"file":"images/portfolio/denmark-2.jpg","en":"An unhurried walk","da":"En rolig gåtur"},
+    {"file":"images/portfolio/dhaka-2.jpg","en":"The gathering","da":"Samlingen"},
+    {"file":"images/portfolio/dhaka-3.jpg","en":"Small evidence","da":"Små spor"},
+    {"file":"images/portfolio/dhaka-4.jpg","en":"Side by side","da":"Side om side"},
+    {"file":"images/portfolio/dhaka-5.jpg","en":"The warm hour","da":"Den varme time"},
+    {"file":"images/portfolio/dhaka-6.jpg","en":"Along the street","da":"Langs gaden"},
+    {"file":"images/portfolio/denmark-3.jpg","en":"Under a canopy","da":"Under trækronerne"},
+    {"file":"images/portfolio/denmark-4.jpg","en":"At the water's edge","da":"Ved vandkanten"},
+    {"file":"images/portfolio/destination-2.jpg","en":"A little distance","da":"Lidt afstand"},
+    {"file":"images/portfolio/destination-3.jpg","en":"In the surroundings","da":"I omgivelserne"},
+    {"file":"images/portfolio/destination-4.jpg","en":"When the light leaves","da":"Når lyset forsvinder"}
+  ],
+  "packages": [
+    {"id":"intimate","en":"The short session","da":"Den korte fotografering","usd":1200,"desc":["A few hours of coverage.","Et par timers fotografering."],"features":[["Up to 6 hours","Op til 6 timer"],["One photographer","Én fotograf"],["Edited digital gallery","Redigeret digitalt galleri"],["Planning conversation","Planlægningssamtale"]]},
+    {"id":"signature","en":"The full day","da":"Hele dagen","usd":2200,"desc":["Coverage from beginning to evening.","Fotografering fra begyndelse til aften."],"features":[["Up to 10 hours","Op til 10 timer"],["Two photographers","To fotografer"],["Edited digital gallery","Redigeret digitalt galleri"],["Engagement mini-session","Kort forlovelsesfotografering"]]},
+    {"id":"editorial","en":"The extended story","da":"Den udvidede fortælling","usd":3400,"desc":["Space for a celebration over several days.","Plads til en fest over flere dage."],"features":[["Up to 3 days","Op til 3 dage"],["Two photographers","To fotografer"],["Edited digital gallery","Redigeret digitalt galleri"],["Fine-art album","Fine-art album"]]}
+  ]
+}

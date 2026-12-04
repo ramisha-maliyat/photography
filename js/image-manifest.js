@@ -1,0 +1,1 @@
+window.AUNIM_IMAGES = [];
