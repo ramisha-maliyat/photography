@@ -1,0 +1,2 @@
+/* Apply saved preferences before CSS paints. */
+(function(){let theme,lang;try{theme=localStorage.getItem('aunim-theme');lang=localStorage.getItem('aunim-lang')}catch{};document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.lang=['en','da'].includes(lang)?lang:(navigator.language.toLowerCase().startsWith('da')?'da':'en')})();
