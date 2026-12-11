@@ -8,11 +8,51 @@ function language(lang){root.lang=lang;$$('[data-en][data-da]').forEach(el=>el.t
 $$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{save('aunim-lang',b.dataset.lang);language(b.dataset.lang)}));theme.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('aunim-theme',root.dataset.theme);updateLabels()});
 menu.addEventListener('click',()=>{if(!drawer.open){drawer.showModal();menu.setAttribute('aria-expanded','true');$('.drawer-close').focus()}});$('.drawer-close').addEventListener('click',()=>drawer.close());drawer.addEventListener('close',()=>{menu.setAttribute('aria-expanded','false');if(breakpoint.matches)menu.focus()});drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)drawer.close()}});breakpoint.addEventListener('change',()=>{if(!breakpoint.matches&&drawer.open)drawer.close()});
 $$('[data-year]').forEach(el=>el.textContent=new Date().getFullYear());
-const availableImages=new Set(Array.isArray(window.AUNIM_IMAGES)?window.AUNIM_IMAGES:[]);
-const photos=$$('.photo');
-function loadPhoto(fig){const img=$('img',fig);if(img.hasAttribute('src')||!availableImages.has(img.dataset.src))return;img.addEventListener('load',()=>{fig.classList.add('loaded');if(fig.hasAttribute('data-zoom')){fig.tabIndex=0;fig.setAttribute('role','button');fig.setAttribute('aria-label',l('View photograph: ','Se fotografi: ')+img.alt)}});img.addEventListener('error',()=>{fig.classList.remove('loaded');fig.removeAttribute('tabindex');fig.removeAttribute('role');fig.removeAttribute('aria-label');img.removeAttribute('src')},{once:true});img.src=img.dataset.src}
-const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){loadPhoto(entry.target);observer.unobserve(entry.target)}}),{rootMargin:'250px'}):null;
-photos.forEach(fig=>{if(!availableImages.has($('img',fig).dataset.src))return;if(fig.classList.contains('hero-image')||!observer)loadPhoto(fig);else observer.observe(fig)});
+// Try each configured image directly; the CSS fallback stays visible until it loads.
+const photos = $$('.photo');
+function loadPhoto(fig) {
+    const img = $('img', fig);
+    if (!img || !img.dataset.src || img.dataset.requested) return;
+    img.dataset.requested = 'true';
+
+    function loaded() {
+        fig.classList.add('loaded');
+        if (fig.hasAttribute('data-zoom')) {
+            fig.tabIndex = 0;
+            fig.setAttribute('role', 'button');
+            fig.setAttribute('aria-label', l('View photograph: ', 'Se fotografi: ') + img.alt);
+        }
+    }
+
+    function failed() {
+        fig.classList.remove('loaded');
+        fig.removeAttribute('tabindex');
+        fig.removeAttribute('role');
+        fig.removeAttribute('aria-label');
+        img.removeAttribute('src');
+    }
+
+    img.addEventListener('load', loaded, { once: true });
+    img.addEventListener('error', failed, { once: true });
+    img.src = img.dataset.src;
+    if (img.complete && img.naturalWidth > 0) loaded();
+}
+
+const observer = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                loadPhoto(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { rootMargin: '250px' })
+    : null;
+
+photos.forEach(fig => {
+    if (fig.classList.contains('hero-image') || !observer) loadPhoto(fig);
+    else observer.observe(fig);
+});
 const zooms=$$('[data-zoom]');if(zooms.length){const box=document.createElement('dialog');box.className='lightbox';box.setAttribute('aria-label',l('Photograph viewer','Billedvisning'));box.innerHTML='<div class="lightbox-head"><span class="micro count"></span><button type="button" class="icon-btn close" aria-label="Close">×</button></div><figure><img alt=""><figcaption></figcaption></figure><div class="lightbox-controls"><button type="button" class="icon-btn prev" aria-label="Previous">←</button><button type="button" class="icon-btn next" aria-label="Next">→</button></div>';document.body.append(box);let current=[],index=0,trigger;function show(i){index=(i+current.length)%current.length;const img=$('img',current[index]);$('img',box).src=img.src;$('img',box).alt=img.alt;$('figcaption',box).textContent=img.alt;$('.count',box).textContent=`${index+1} / ${current.length}`;$('.prev',box).disabled=$('.next',box).disabled=current.length<2}function open(fig){if(!fig.classList.contains('loaded'))return;current=zooms.filter(z=>z.classList.contains('loaded'));trigger=fig;show(current.indexOf(fig));box.showModal();$('.close',box).focus()}zooms.forEach(fig=>{fig.addEventListener('click',()=>open(fig));fig.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(fig)}})});$('.close',box).onclick=()=>box.close();$('.prev',box).onclick=()=>show(index-1);$('.next',box).onclick=()=>show(index+1);box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)});box.addEventListener('close',()=>trigger?.focus());box.addEventListener('click',e=>{if(e.target===box){const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.close()}})}
 const currency=$('#currency');if(currency){const old=read('aunim-currency');if(Object.hasOwn(STUDIO.rates,old))currency.value=old;currency.addEventListener('change',()=>{save('aunim-currency',currency.value);paintPrices()})}
 

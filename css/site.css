@@ -68,3 +68,9 @@ em{letter-spacing:inherit}
 .sheet-brand small{font:500 7px/1 var(--sans);letter-spacing:.23em;margin-top:7px}
 @media(max-width:680px){.header .brand>.mark,.drawer .brand>.mark{width:30px;height:30px}.brand{gap:7px}.brand-name,.header-inner .brand-name{font-size:32px}.brand-name small{font-size:7px;margin-top:7px}.sheet-brand>span{font-size:27px}.sheet-brand .mark{width:27px;height:27px}}
 @media(max-width:360px){.header .brand>.mark,.drawer .brand>.mark{width:25px;height:25px}.brand{gap:5px}.header-inner .brand-name,.brand-name{font-size:28px}.brand-name small{font-size:6px}.sheet-brand>span{font-size:24px}.sheet-brand .mark{width:23px;height:23px}.sheet-brand{gap:5px}}
+
+/* Missing photos display only the existing theme background, never a broken image or label. */
+.photo .photo-placeholder,
+.photo:not(.hero-image) .photo-art::after {
+    display: none;
+}

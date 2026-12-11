@@ -1,23 +1,17 @@
-"""Local preview server with a fresh image inventory on every page load."""
+"""Local static preview server for Aunim Photography."""
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit
 from functools import partial
+from pathlib import Path
 import argparse
-from sync_images import ROOT, manifest_text
+
+ROOT = Path(__file__).resolve().parent
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
-    def send_head(self):
-        if urlsplit(self.path).path == '/js/image-manifest.js':
-            from io import BytesIO
-            data = manifest_text().encode('utf-8')
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/javascript; charset=utf-8')
-            self.send_header('Content-Length', str(len(data)))
-            self.send_header('Cache-Control', 'no-store')
-            self.end_headers()
-            return BytesIO(data)
-        return super().send_head()
+    def end_headers(self):
+        # Local previews should pick up newly added/replaced photos on refresh.
+        self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
 
 
 if __name__ == '__main__':

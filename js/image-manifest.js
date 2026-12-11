@@ -1,1 +1,1 @@
-window.AUNIM_IMAGES = [];
+window.AUNIM_IMAGES = ["images/hero.jpg"];

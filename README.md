@@ -1,6 +1,6 @@
 # Aunim Photography — V7.5 Quiet Editorial / Signature Wordmark
 
-A static five-page photography site, redesigned from V6.1. No framework, package install, external font, tracking script, remote stock photography, or external contact link is required. The full-bleed hero uses a neutral gradient until a photo is added; gallery placeholders are explicitly labeled.
+A static five-page photography site, redesigned from V6.1. No framework, package install, external font, tracking script, remote stock photography, or external contact link is required. The full-bleed hero uses a neutral gradient until a photo is added; gallery slots use the default theme background until their photographs load.
 
 ## Open locally — recommended
 
@@ -10,20 +10,17 @@ Use the included preview server (Python standard library only):
 python serve.py 8000
 ```
 
-Open `http://localhost:8000/`. Add or remove photos and refresh the browser; the server inventories the image folder on every page load. Empty image folders work normally: the editorial placeholders remain and no absent JPGs are requested.
+Open `http://localhost:8000/`. Add, replace or remove photos at the paths below and refresh the browser. No image manifest, sync command, or HTML build is required. The browser requests each configured image directly, immediately for the hero and lazily for other photos. Missing or corrupt images leave the default theme background visible. Missing files may produce normal 404 messages in developer tools.
 
-For ordinary static hosting or `python -m http.server 8000`, run `python sync_images.py` whenever you add, rename or delete photographs. Then refresh the browser (Ctrl+F5 if cached). The generated `js/image-manifest.js` must be deployed together with your images. Running `python build.py` also refreshes the inventory. The included static inventory is empty because no photos are supplied. An out-of-date inventory can still cause a 404 if it lists a file that was subsequently removed; the visual fallback remains in place. A corrupt image also falls back to the artwork. No third-party placeholder images are used.
-
-The folder containing `index.html` is the web root. Deploy the same folder to any static hosting service after syncing the inventory. The preview server is local development only, not a production hosting service.
+The same behavior works with `python -m http.server 8000` and ordinary static hosting. Deploy the folder containing `index.html` together with the photos. Refresh (Ctrl+F5 if cached) after adding or replacing a photo. On static hosts, uploaded files must be deployed and the host/CDN cache may need to expire or be cleared. The preview server is local development only, not a production hosting service.
 
 ## Maintain and extend
 
 - `build.py`: shared page shell, navigation, footer, bilingual copy, page layouts and reusable components. Edit here for global changes; run `python build.py` afterward. Generated HTML is also editable directly, but regeneration overwrites direct changes.
 - `content.json`: ordered portfolio entries (file, English caption, Danish caption) and session packages. Add entries here and regenerate. The homepage automatically shows the first three. All 14 original image slots are preserved.
 - `css/site.css`: design tokens at the top, component styles, fluid typography and grid breakpoints. Set the palette in `:root` and `[data-theme=dark]`.
-- `sync_images.py`: regenerate the static photo inventory after image changes.
-- `serve.py`: local preview with automatic image inventory.
-- `js/image-manifest.js`: generated list of available photos; do not edit manually.
+- `sync_images.py` and `js/image-manifest.js`: legacy files; no longer needed for image loading.
+- `serve.py`: local static preview; no manifest needed.
 - `js/inquiry-pdf.js`: browser-only PDF rendering and export; the export palette follows the light website theme. The PDF uses rasterized pages, so text is not selectable.
 - `js/site.js`: shared drawer, theme, language, price formatting, image loading, keyboard lightbox and local inquiry handling.
 - `js/config.js`: illustrative fixed exchange rates, not current market rates.
@@ -34,7 +31,7 @@ The folder containing `index.html` is the web root. Deploy the same folder to an
 - `images/hero.jpg`, `images/aunim-portrait.jpg`, `images/about-1.jpg`, `images/about-2.jpg`, `images/contact.jpg`
 - Portfolio files listed in `content.json`.
 
-Prefer optimized JPEG or WebP (update paths when changing extension), with 1200–1800 px long edge for most images. Check crops and write accurate alt text/captions for the actual photos before publication. The original source contained no photographs.
+Prefer optimized JPEG or WebP (update paths when changing extension), with 1200–1800 px long edge for most images. Check crops and write accurate alt text/captions for the actual photos before publication. 
 
 ## Inquiry and price behavior
 
