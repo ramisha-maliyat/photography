@@ -1,23 +1,352 @@
 {
   "portfolio": [
-    {"file":"images/portfolio/dhaka-1.jpg","en":"The quiet before","da":"Stilheden før"},
-    {"file":"images/portfolio/denmark-1.jpg","en":"A room of light","da":"Et rum af lys"},
-    {"file":"images/portfolio/destination-1.jpg","en":"Close enough","da":"Tæt på"},
-    {"file":"images/portfolio/denmark-2.jpg","en":"An unhurried walk","da":"En rolig gåtur"},
-    {"file":"images/portfolio/dhaka-2.jpg","en":"The gathering","da":"Samlingen"},
-    {"file":"images/portfolio/dhaka-3.jpg","en":"Small evidence","da":"Små spor"},
-    {"file":"images/portfolio/dhaka-4.jpg","en":"Side by side","da":"Side om side"},
-    {"file":"images/portfolio/dhaka-5.jpg","en":"The warm hour","da":"Den varme time"},
-    {"file":"images/portfolio/dhaka-6.jpg","en":"Along the street","da":"Langs gaden"},
-    {"file":"images/portfolio/denmark-3.jpg","en":"Under a canopy","da":"Under trækronerne"},
-    {"file":"images/portfolio/denmark-4.jpg","en":"At the water's edge","da":"Ved vandkanten"},
-    {"file":"images/portfolio/destination-2.jpg","en":"A little distance","da":"Lidt afstand"},
-    {"file":"images/portfolio/destination-3.jpg","en":"In the surroundings","da":"I omgivelserne"},
-    {"file":"images/portfolio/destination-4.jpg","en":"When the light leaves","da":"Når lyset forsvinder"}
+    {
+      "file": "images/portfolio/dhaka-1.jpg",
+      "en": "A bride in the autumn light",
+      "da": "En brud i efterårslyset"
+    },
+    {
+      "file": "images/portfolio/denmark-1.jpg",
+      "en": "Vows beneath an arch",
+      "da": "Løfter under en bue"
+    },
+    {
+      "file": "images/portfolio/destination-1.jpg",
+      "en": "An embrace in the sunlight",
+      "da": "En omfavnelse i sollyset"
+    },
+    {
+      "file": "images/portfolio/denmark-2.jpg",
+      "en": "A couple in the city",
+      "da": "Et par i byen"
+    },
+    {
+      "file": "images/portfolio/dhaka-2.PNG",
+      "en": "The wedding party",
+      "da": "Bryllupsselskabet"
+    },
+    {
+      "file": "images/portfolio/dhaka-3.PNG",
+      "en": "The little details",
+      "da": "De små detaljer"
+    },
+    {
+      "file": "images/portfolio/dhaka-4.jpg",
+      "en": "Together on the staircase",
+      "da": "Sammen på trappen"
+    },
+    {
+      "file": "images/portfolio/dhaka-5.jpg",
+      "en": "A golden path",
+      "da": "En gylden sti"
+    },
+    {
+      "file": "images/portfolio/dhaka-6.jpg",
+      "en": "Walking together",
+      "da": "En gåtur sammen"
+    },
+    {
+      "file": "images/portfolio/denmark-3.jpg",
+      "en": "A quiet moment in the park",
+      "da": "Et stille øjeblik i parken"
+    },
+    {
+      "file": "images/portfolio/denmark-4.png",
+      "en": "Together by the sea",
+      "da": "Sammen ved havet"
+    },
+    {
+      "file": "images/portfolio/destination-2.png",
+      "en": "A playful moment by the fountain",
+      "da": "Et legende øjeblik ved springvandet"
+    },
+    {
+      "file": "images/portfolio/destination-3.jpg",
+      "en": "A portrait beside the water",
+      "da": "Et portræt ved vandet"
+    },
+    {
+      "file": "images/portfolio/destination-4.png",
+      "en": "An embrace in black and white",
+      "da": "En omfavnelse i sort-hvid"
+    },
+    {
+      "file": "images/portfolio/destination-6.jpg",
+      "en": "Under the glass canopy",
+      "da": "Under glastaget"
+    },
+    {
+      "file": "images/weddings/golden-light/01-destination-1.jpg",
+      "en": "An embrace in the sunlight",
+      "da": "En omfavnelse i sollyset"
+    },
+    {
+      "file": "images/weddings/golden-light/02-dhaka-5.jpg",
+      "en": "A golden path",
+      "da": "En gylden sti"
+    },
+    {
+      "file": "images/weddings/golden-light/03-dhaka-1.jpg",
+      "en": "A bride in the autumn light",
+      "da": "En brud i efterårslyset"
+    },
+    {
+      "file": "images/weddings/city-vows/01-denmark-1.jpg",
+      "en": "Vows beneath an arch",
+      "da": "Løfter under en bue"
+    },
+    {
+      "file": "images/weddings/city-vows/02-denmark-2.jpg",
+      "en": "A couple in the city",
+      "da": "Et par i byen"
+    },
+    {
+      "file": "images/weddings/city-vows/03-destination-2.png",
+      "en": "A playful moment by the fountain",
+      "da": "Et legende øjeblik ved springvandet"
+    },
+    {
+      "file": "images/weddings/quiet-places/01-destination-6.jpg",
+      "en": "Under the glass canopy",
+      "da": "Under glastaget"
+    },
+    {
+      "file": "images/weddings/quiet-places/02-denmark-3.jpg",
+      "en": "A quiet moment in the park",
+      "da": "Et stille øjeblik i parken"
+    },
+    {
+      "file": "images/weddings/quiet-places/03-destination-3.jpg",
+      "en": "A portrait beside the water",
+      "da": "Et portræt ved vandet"
+    },
+    {
+      "file": "images/weddings/little-moments/01-dhaka-4.jpg",
+      "en": "Together on the staircase",
+      "da": "Sammen på trappen"
+    },
+    {
+      "file": "images/weddings/little-moments/02-dhaka-3.PNG",
+      "en": "The little details",
+      "da": "De små detaljer"
+    },
+    {
+      "file": "images/weddings/little-moments/03-dhaka-2.PNG",
+      "en": "The wedding party",
+      "da": "Bryllupsselskabet"
+    },
+    {
+      "file": "images/weddings/together/01-destination-4.png",
+      "en": "An embrace in black and white",
+      "da": "En omfavnelse i sort-hvid"
+    },
+    {
+      "file": "images/weddings/together/02-denmark-4.png",
+      "en": "Together by the sea",
+      "da": "Sammen ved havet"
+    },
+    {
+      "file": "images/weddings/together/03-dhaka-6.jpg",
+      "en": "Walking together",
+      "da": "En gåtur sammen"
+    }
   ],
   "packages": [
-    {"id":"intimate","en":"The short session","da":"Den korte fotografering","usd":1200,"desc":["A few hours of coverage.","Et par timers fotografering."],"features":[["Up to 6 hours","Op til 6 timer"],["One photographer","Én fotograf"],["Edited digital gallery","Redigeret digitalt galleri"],["Planning conversation","Planlægningssamtale"]]},
-    {"id":"signature","en":"The full day","da":"Hele dagen","usd":2200,"desc":["Coverage from beginning to evening.","Fotografering fra begyndelse til aften."],"features":[["Up to 10 hours","Op til 10 timer"],["Two photographers","To fotografer"],["Edited digital gallery","Redigeret digitalt galleri"],["Engagement mini-session","Kort forlovelsesfotografering"]]},
-    {"id":"editorial","en":"The extended story","da":"Den udvidede fortælling","usd":3400,"desc":["Space for a celebration over several days.","Plads til en fest over flere dage."],"features":[["Up to 3 days","Op til 3 dage"],["Two photographers","To fotografer"],["Edited digital gallery","Redigeret digitalt galleri"],["Fine-art album","Fine-art album"]]}
-  ]
+    {
+      "id": "intimate",
+      "en": "The short session",
+      "da": "Den korte fotografering",
+      "usd": 1200,
+      "desc": [
+        "A few hours of coverage.",
+        "Et par timers fotografering."
+      ],
+      "features": [
+        [
+          "Up to 6 hours",
+          "Op til 6 timer"
+        ],
+        [
+          "One photographer",
+          "Én fotograf"
+        ],
+        [
+          "Edited digital gallery",
+          "Redigeret digitalt galleri"
+        ],
+        [
+          "Planning conversation",
+          "Planlægningssamtale"
+        ]
+      ]
+    },
+    {
+      "id": "signature",
+      "en": "The full day",
+      "da": "Hele dagen",
+      "usd": 2200,
+      "desc": [
+        "Coverage from beginning to evening.",
+        "Fotografering fra begyndelse til aften."
+      ],
+      "features": [
+        [
+          "Up to 10 hours",
+          "Op til 10 timer"
+        ],
+        [
+          "Two photographers",
+          "To fotografer"
+        ],
+        [
+          "Edited digital gallery",
+          "Redigeret digitalt galleri"
+        ],
+        [
+          "Engagement mini-session",
+          "Kort forlovelsesfotografering"
+        ]
+      ]
+    },
+    {
+      "id": "editorial",
+      "en": "The extended story",
+      "da": "Den udvidede fortælling",
+      "usd": 3400,
+      "desc": [
+        "Space for a celebration over several days.",
+        "Plads til en fest over flere dage."
+      ],
+      "features": [
+        [
+          "Up to 3 days",
+          "Op til 3 dage"
+        ],
+        [
+          "Two photographers",
+          "To fotografer"
+        ],
+        [
+          "Edited digital gallery",
+          "Redigeret digitalt galleri"
+        ],
+        [
+          "Fine-art album",
+          "Fine-art album"
+        ]
+      ]
+    }
+  ],
+  "hero": [
+    {
+      "file": "images/portfolio/destination-1.jpg",
+      "en": "An embrace in the sunlight",
+      "da": "En omfavnelse i sollyset",
+      "position": "50% 54%",
+      "mobilePosition": "50% 50%"
+    },
+    {
+      "file": "images/hero.jpg",
+      "en": "A couple on a spiral staircase",
+      "da": "Et par på en vindeltrappe",
+      "position": "50% 48%",
+      "mobilePosition": "52% 48%"
+    },
+    {
+      "file": "images/portfolio/dhaka-5.jpg",
+      "en": "A golden path",
+      "da": "En gylden sti",
+      "position": "50% 70%",
+      "mobilePosition": "50% 50%"
+    },
+    {
+      "file": "images/portfolio/dhaka-4.jpg",
+      "en": "Together on the staircase",
+      "da": "Sammen på trappen",
+      "position": "50% 57%",
+      "mobilePosition": "50% 50%"
+    },
+    {
+      "file": "images/portfolio/destination-6.jpg",
+      "en": "Under the glass canopy",
+      "da": "Under glastaget",
+      "position": "50% 68%",
+      "mobilePosition": "50% 50%"
+    }
+  ],
+  "albums": [
+    {
+      "id": "golden-light",
+      "en": "In the golden light",
+      "da": "I det gyldne lys",
+      "folder": "images/weddings/golden-light"
+    },
+    {
+      "id": "city-vows",
+      "en": "City vows",
+      "da": "Løfter i byen",
+      "folder": "images/weddings/city-vows"
+    },
+    {
+      "id": "quiet-places",
+      "en": "Quiet places",
+      "da": "Stille steder",
+      "folder": "images/weddings/quiet-places"
+    },
+    {
+      "id": "little-moments",
+      "en": "Little moments",
+      "da": "Små øjeblikke",
+      "folder": "images/weddings/little-moments"
+    },
+    {
+      "id": "together",
+      "en": "Together",
+      "da": "Sammen",
+      "folder": "images/weddings/together"
+    }
+  ],
+  "driveAlbums": [
+    {
+      "name": "Jonathan & Michelle",
+      "url": "https://drive.google.com/drive/folders/1VWyVk7yQDrsJJ8C0POiYBfFhVpkHEmm9",
+      "photos": [],
+      "folder": "images/weddings/jonathan-michelle"
+    },
+    {
+      "name": "Hannah & Thomas",
+      "url": "https://drive.google.com/drive/folders/1q3cJa1ouQFoq5td2pyYXNP72qEb4YvrX",
+      "photos": [],
+      "folder": "images/weddings/hannah-thomas"
+    },
+    {
+      "name": "Hari & Nayanika",
+      "url": "https://drive.google.com/drive/folders/1dNdmE5N6LTq90VoRtqq5J3-7BOmv5rum",
+      "photos": [],
+      "folder": "images/weddings/hari-nayanika"
+    },
+    {
+      "name": "Senia & Eric",
+      "url": "https://drive.google.com/drive/folders/1JhZaIil6vAhdJxXyszwMzXbeV8Y9hqch",
+      "photos": [],
+      "folder": "images/weddings/senia-eric"
+    },
+    {
+      "name": "Connor & Alexandra",
+      "url": "https://drive.google.com/drive/folders/1LXAtCMQHZTAa-e-qOAXiqNkM_A4e9ymK",
+      "photos": [],
+      "folder": "images/weddings/connor-alexandra"
+    }
+  ],
+  "singleFrame": {
+    "file": "images/portfolio/destination-4.png",
+    "en": "An embrace in black and white",
+    "da": "En omfavnelse i sort-hvid",
+    "awardFile": "",
+    "awardName": "",
+    "awardNameDa": "",
+    "awardFolder": "images/awards",
+    "placeholderFile": "images/awards/award-winning.jpg",
+    "placeholderSha256": "ce880943e0363a5a6343f8bfc2f8f2d2bf09878e5bbfcd5918d00289df095f92"
+  }
 }

@@ -1,80 +1,68 @@
-# Aunim Photography — V7.5 Quiet Editorial / Signature Wordmark
+# Aunim Photography — V11 Refined Spacing
 
-A static five-page photography site, redesigned from V6.1. No framework, package install, external font, tracking script, remote stock photography, or external contact link is required. The full-bleed hero uses a neutral gradient until a photo is added; gallery slots use the default theme background until their photographs load.
+Complete static five-page site, ready for deployment to Vercel. No npm install or framework required. The original V8 site design, bilingual language, light/dark theme, contact form, pricing, and photo viewer are preserved.
 
-## Open locally — recommended
+## Preview locally
 
-Use the included preview server (Python standard library only):
+Extract the ZIP and open the folder containing `index.html`. Run `python serve.py 8000`, then visit `http://localhost:8000/`. To deploy, replace the existing website files in the Vercel-linked repository, keeping its `.git` folder. The extracted directory containing `index.html` is the static site root.
 
-```sh
-python serve.py 8000
+## V11 changes
+
+- Reduced oversized vertical padding on all five pages, including the portfolio introduction, album grid, awards, intention statement, about, contact, sessions, and booking invitation. The full-screen hero and photo viewer are preserved. All five pages now use `css/site.css?v=11` to refresh cached styles.
+- Every nonempty immediate subfolder of `images/weddings/` is now an album. The server discovers new folders, images, deletions and renames; no changes to HTML, JavaScript or JSON are needed. The album title, cover, photograph count and viewer are generated automatically. Both Home and Portfolio display all discovered albums.
+- Local `serve.py` scans for changes on each HTML refresh and rebuilds Home/Portfolio only if needed. Vercel runs the same build automatically on deployment with the included `vercel.json`; it publishes `dist/` containing only website pages and assets.
+
+## Add photographs or create an album
+
+Run `python serve.py 8000` from the extracted project root (Python 3.9+). Keep that terminal open. Copy photos into an existing folder or create a new folder and refresh the website. Example:
+
+```text
+images/weddings/
+  jonathan-michelle/
+    01.jpg
+    02.jpg
+    ...
+    11.jpg
+  Maya & Alex/
+    01.jpg
+    02.jpg
+    03.jpg
 ```
 
-Open `http://localhost:8000/`. Add, replace or remove photos at the paths below and refresh the browser. No image manifest, sync command, or HTML build is required. The browser requests each configured image directly, immediately for the hero and lazily for other photos. Missing or corrupt images leave the default theme background visible. Missing files may produce normal 404 messages in developer tools.
+- Each nonempty folder creates one album. Existing thematic albums are also normal folders, so adding photos to them works in exactly the same way. Empty folders are ignored.
+- The first sorted image is the cover. Filenames are sorted naturally (1, 2, 10). The displayed count and the viewer update automatically. All photos in the album can be browsed using arrows, thumbnails, swipe and the optional slideshow.
+- Supported extensions: `.jpg`, `.jpeg`, `.png`, `.webp`, `.avif` (case-insensitive). Use optimized JPEG or WebP images around 1200–1800 pixels on the longest edge for faster loading. Images in subfolders within an album are included in the same album.
+- New album titles are derived from folder names. For example, `Maya & Alex` displays exactly that name. Existing album names and translations are retained from `content.json`; no entry is required for a new folder.
+- The original five thematic albums are retained as editable folders, not misattributed to the named couples. The five named wedding folders are ready for the original files. Once you have added the real wedding photos, remove the thematic album folders if you no longer want them shown. Hero assets live separately in `images/portfolio/` and `images/hero.jpg`, so deleting a thematic album does not break the hero.
+- When previewing via another static server or opening HTML files directly, run `python build.py` after image changes. A static browser cannot inspect the local file system automatically.
 
-The same behavior works with `python -m http.server 8000` and ordinary static hosting. Deploy the folder containing `index.html` together with the photos. Refresh (Ctrl+F5 if cached) after adding or replacing a photo. On static hosts, uploaded files must be deployed and the host/CDN cache may need to expire or be cleared. The preview server is local development only, not a production hosting service.
+### Deploying on Vercel
 
-## Maintain and extend
+Commit/push the new or changed photo folders and website source to the connected Git repository. Vercel's next deployment will regenerate the album list automatically. The included `vercel.json` selects framework Other (null), build command `python3 build.py --publish`, and output directory `dist`. If the project's settings override these values, set them accordingly. No npm dependencies or database are needed. Local file changes are not visible on the live website until committed and deployed. You can run `python build.py --publish` locally to verify the deployment output.
 
-- `build.py`: shared page shell, navigation, footer, bilingual copy, page layouts and reusable components. Edit here for global changes; run `python build.py` afterward. Generated HTML is also editable directly, but regeneration overwrites direct changes.
-- `content.json`: ordered portfolio entries (file, English caption, Danish caption) and session packages. Add entries here and regenerate. The homepage automatically shows the first three. All 14 original image slots are preserved.
-- `css/site.css`: design tokens at the top, component styles, fluid typography and grid breakpoints. Set the palette in `:root` and `[data-theme=dark]`.
-- `sync_images.py` and `js/image-manifest.js`: legacy files; no longer needed for image loading.
-- `serve.py`: local static preview; no manifest needed.
-- `js/inquiry-pdf.js`: browser-only PDF rendering and export; the export palette follows the light website theme. The PDF uses rasterized pages, so text is not selectable.
-- `js/site.js`: shared drawer, theme, language, price formatting, image loading, keyboard lightbox and local inquiry handling.
-- `js/config.js`: illustrative fixed exchange rates, not current market rates.
-- `images/`: supply owned/licensed photography. Existing V5 filenames are retained for drop-in compatibility, but they are never presented as country captions. You may change paths in `content.json` to neutral names. Update individual photo paths in `build.py` for the main, about and contact images.
+## Award-winning photograph and original wedding photos
 
-## Photographs to add
+The original marked Instagram photos and original Drive photos were not supplied as usable original files. Add the award photograph by replacing `images/awards/award-winning.jpg` with the actual JPEG. The existing placeholder remains until you supply the original. Alternatively, add one supported image to that folder; the placeholder is ignored during discovery. If there are multiple real award images, set `singleFrame.awardFile` in `content.json`. Optional metadata fields are `awardName`, `awardNameDa`, `awardCaptionEn`, and `awardCaptionDa`.
 
-- `images/hero.jpg`, `images/aunim-portrait.jpg`, `images/about-1.jpg`, `images/about-2.jpg`, `images/contact.jpg`
-- Portfolio files listed in `content.json`.
+The original five wedding folders are prepared: `jonathan-michelle`, `hannah-thomas`, `hari-nayanika`, `senia-eric`, and `connor-alexandra`. No public Google Drive gallery links are displayed. All real wedding photos appear directly inside Stories in Frames after being added locally and deployed.
 
-Prefer optimized JPEG or WebP (update paths when changing extension), with 1200–1800 px long edge for most images. Check crops and write accurate alt text/captions for the actual photos before publication. 
+## Retained features
 
-## Inquiry and price behavior
+- Full-screen automatic hero slideshow with 3.2-second transitions and no visible controls. Reduced-motion visitors get instant changes rather than fades. Existing hero order is retained.
+- Instagram-style three-column album grid, original photo viewer, slideshow, keyboard and mobile swipe navigation.
+- Dedicated Awards & Recognition section on Home and Portfolio, English/Danish translation, light/dark theme, pricing and contact pages.
 
-The contact form validates, previews, downloads a branded, paginated A4 PDF directly (light, print-friendly theme). No delivery endpoint, email address, social account or phone number is configured; no inquiry is submitted. Connect a verified contact service before accepting live inquiries. The previous demo USD amounts and package inclusions are retained; verify them and the conversion assumptions. No external rate service is called.
+## Other configuration
 
-## Before publishing
+- `content.json`: hero image order, positions, captions, albums and session package data. The first hero image loads immediately. Add the original marked hero photographs here when available, using exact local filename case.
+- `css/site.css`: responsive styles and light/dark theme tokens.
+- `js/gallery.js`: automatic hero and album preview behavior.
+- `js/site.js`: shared theme, language, drawer, prices and inquiry behavior.
+- `js/config.js`: public contact destinations and illustrative fixed currency rates. The source currently has no configured email, WhatsApp, Instagram or submission endpoint. Verify rates and pricing before publication.
+- `js/inquiry-pdf.js`: browser-only inquiry PDF export.
 
-Confirm the studio name and custom geometric mark, the proposed copy, Danish wording, all photos and pricing. Trademark availability and worldwide originality are not guaranteed. Add appropriate privacy/legal notices when introducing data collection. Test actual deployment, real images, browser storage and cross-page navigation on the intended host, especially Safari/iOS. This static site does not include a CMS or booking backend.
+Configure the verified public email, WhatsApp (international digits only), Instagram username (without @), or HTTPS/same-origin inquiry endpoint in `js/config.js` before accepting real inquiries. A PDF export or opening a messaging app is not a submitted booking. For direct submission, implement a server-side POST endpoint that validates the JSON inquiry, stores or delivers it reliably, applies spam/rate controls, and returns HTTP 2xx with `{"success":true}` only after durable acceptance. Configure CORS and privacy safeguards as needed. Never add private API keys to client-side JS. No build is required after changing `js/config.js`.
 
-## Previous V7 QA and Ivory update
+## Verification and limitations
 
-Original V7 inline Chromium tests at 320, 390, 768, 1024, 1440 px on all five pages, English/Danish switch, light/dark theme, drawer open/close/Escape, currency calculations, contact inquiry validation/preview/download, and gallery viewer with a synthetic image fixture. PDF download was checked using a normal inquiry and a long, multi-page inquiry; the one-page PDF was rendered and visually inspected. No horizontal overflow or JavaScript exceptions in these tests. Direct local HTTP browser navigation was blocked by the test environment; actual hosting, cross-page persistence, Safari/iOS and real-image rendering still need live verification.
-
-V7.1 changes only the color palette, including the favicon and inquiry PDF. The existing layout, photo sizes and image inventory are retained.
-
-Ivory update QA: repeated inline Chromium tests at all five viewport widths, verified theme/language switching, drawer, empty image inventory, sample gallery lightbox and inquiry PDF downloads (normal and multi-page). Live hosting and Safari/iOS remain unverified.
-
-## V7.2 Espresso palette
-
-Warm ivory remains the foundation. Rose accents are replaced by tobacco brown, espresso, and sand, including placeholders, dark theme, favicon, print styling, and PDF export. Existing image paths, responsive ratios, contact behavior, and local preview workflow are unchanged.
-
-## V7.3 — Contact experience and delivery configuration
-
-The Contact page is now a clear booking entry point. Visitors can contact the photographer directly (email, WhatsApp, Instagram) or review a structured inquiry and choose a delivery channel. PDF and copy are secondary actions. All contact details start empty; no fictional destinations are shipped. Unconfigured channels are hidden and a clear notice appears if none is available.
-
-Edit `js/config.js` once you have verified the studio details:
-
-- `email`: the public business email address.
-- `whatsapp`: international phone digits only (country code followed by number, no plus sign or leading local zero).
-- `instagram`: the verified Instagram username, without `@`.
-- `inquiryEndpoint`: optional public HTTPS URL or same-origin absolute path for a real booking form backend. Keep empty until connected and tested.
-
-Email and WhatsApp open a prefilled message; the visitor must send it. Instagram opens the actual profile; visitors can copy and paste their inquiry into a DM. Saving a PDF never sends it. Some apps limit the length of prefilled messages; Copy details is the fallback. No delivery status is inferred from opening an app.
-
-For direct website submission, implement a POST endpoint that accepts JSON fields `name`, `email`, optional `date`, `location`, `phone`, `guests`, `package`, `message`, and `session`, `language`. Validate and limit data server-side, apply spam/rate controls and privacy safeguards, and deliver/store the inquiry reliably. Return HTTP 2xx with JSON `{ "success": true }` only after durable acceptance. Configure CORS for the actual website origin if cross-origin. On other responses the page reports unconfirmed delivery, not success. The endpoint is not implemented in this static package. Never put private credentials in `config.js`. Confirm the destination by sending a real test inquiry before publication; add an appropriate privacy notice and retention policy.
-
-No build is required after changing config.js. Use `python serve.py 8000` for local previews. `python build.py` regenerates the HTML with the contact features retained. Before publishing, configure at least one real contact channel or the submission endpoint; otherwise the site cannot receive inquiries.
-
-## V7.4 — Quiet editorial
-
-Restores the reference-inspired ivory, charcoal, muted taupe and warm gray palette, serif wordmark, full-width photo hero, rectangular image frames and staggered mobile selected-stories layout. Original V7.3 contact configuration and delivery logic are retained. The hero headline was rewritten rather than copying the older tagline. The full-bleed hero is a fluid crop; the previous 2000 x 2400 JPEG is still accepted, but a wide composition or separate desktop crop may work better on wide displays. The first two featured mobile cards now display at 3:4 rather than 4:5; the third remains 5:4. Existing image paths and original source files remain compatible.
-
-QA: inline Chromium rendering at 320, 390, 547, 768, 1024 and 1440 px across all five pages, drawer, language, theme, inquiry preview and valid PDF download. No horizontal overflow or JavaScript exceptions in these checks. The network test environment blocks direct HTTP browser navigation, so actual hosting, live contact delivery and Safari/iOS must still be verified.
-
-## V7.5 — Signature wordmark
-Restores the original geometric A symbol and bold sans-serif wordmark in the header, drawer and inquiry preview/export. The V7.4 editorial layout, colors, contact configuration and photography slots are unchanged.
+The actual marked Instagram hero photographs and award winner were not supplied as original files. Replace the supplied labeled placeholder before public release. Live Vercel deployment and physical Safari testing are not included. If an old page is visible, confirm the latest deployment and refresh; all five pages use version 11 CSS URLs.

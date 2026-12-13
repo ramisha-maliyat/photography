@@ -74,3 +74,111 @@ em{letter-spacing:inherit}
 .photo:not(.hero-image) .photo-art::after {
     display: none;
 }
+
+/* V9 / Automatic cinematic opening, album collections and standalone photograph. */
+.cinematic-hero.hero.shell{min-height:clamp(560px,calc(100svh - 86px),1000px);align-items:end;isolation:isolate}
+.cinematic-hero .hero-visual{inset:0;overflow:hidden;background:#37342c}
+.cinematic-hero .hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%);opacity:0;transition:opacity .95s ease;display:block;color:transparent}
+.cinematic-hero .hero-slide.is-active{opacity:1}
+.cinematic-hero:after{background:linear-gradient(90deg,#1715109c 0%,#17151025 52%,transparent 100%),linear-gradient(0deg,#171510ce 0%,#17151030 48%,transparent 80%)}
+.cinematic-hero .hero-copy{padding-bottom:clamp(56px,7vw,100px)}
+.cinematic-hero.hero h1{max-width:12ch}
+
+.album-section{padding-top:clamp(64px,9vw,128px);padding-bottom:clamp(65px,8vw,115px);scroll-margin-top:20px}
+.album-section .section-head{margin-bottom:14px}
+.album-intro{max-width:52ch;color:var(--muted);font-size:15px;margin-bottom:32px}
+.album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(12px,2.3vw,32px);align-items:start}
+.album-card{min-width:0}.album-cover.photo{position:relative;display:block;width:100%;aspect-ratio:3/4;overflow:hidden;border:0;padding:0;border-radius:0;cursor:pointer;background:var(--paper)}
+.album-cover img{transition:opacity .35s ease,transform .65s cubic-bezier(.2,.6,.2,1);object-position:50% 50%}.album-cover:hover img{transform:scale(1.04)}
+.album-stack{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:34px;height:34px;background:#20191165;border-radius:5px;color:white;z-index:1;pointer-events:none}.album-stack svg{width:22px;height:22px}
+.album-hover{position:absolute;inset:auto 0 0;padding:24px 14px 13px;background:linear-gradient(transparent,#1715109e);color:white;font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;opacity:0;transition:opacity .3s}.album-cover:hover .album-hover,.album-cover:focus-visible .album-hover{opacity:1}
+.album-caption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-top:11px}.album-caption h3{font-size:clamp(21px,2.2vw,32px);letter-spacing:-.035em;line-height:1.08}.album-meta{color:var(--muted);font-size:11px;margin-top:7px;line-height:1.35}.album-number{color:var(--muted);font-size:10px}
+.single-frame-band{border-block:1px solid var(--line);background:var(--paper)}.single-frame{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,8vw,110px);align-items:center;padding-block:clamp(55px,8vw,110px)}.single-copy{max-width:460px}.single-copy .lead{margin-top:22px}.single-frame .single-image.photo{width:100%;aspect-ratio:4/5;max-height:700px;background:var(--bg)}.single-image img{object-fit:contain}.award-detail{margin-top:20px;color:var(--accent);font-size:13px;letter-spacing:.04em}
+
+.album-lightbox.lightbox{border-radius:8px;width:min(94vw,1050px);max-height:94dvh;padding:16px}.viewer-title{font-size:clamp(19px,2.4vw,30px);letter-spacing:-.035em;margin-top:4px}.viewer-figure{touch-action:pan-y}.album-lightbox .viewer-figure>img{height:min(55dvh,650px);margin:10px 0;object-fit:contain;background:transparent}.album-lightbox figcaption{font-size:clamp(16px,2.1vw,20px);line-height:1.2;margin-bottom:8px}.album-lightbox .lightbox-controls{flex-wrap:nowrap}.album-lightbox .lightbox-controls .icon-btn{min-width:44px;height:44px}.album-lightbox .viewer-play{display:flex;gap:6px;align-items:center;justify-content:center;font-size:12px}.viewer-strip{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 2px;margin-top:5px;scrollbar-width:thin}.viewer-thumb{border:2px solid transparent;background:var(--bg);padding:2px;flex:0 0 52px;width:52px;height:58px;border-radius:3px}.viewer-thumb[aria-current=true]{border-color:var(--accent)}.album-lightbox .viewer-thumb img{margin:0;width:100%;height:100%;object-fit:cover}.viewer-message{min-height:130px;display:grid;place-items:center;color:var(--muted)}.album-lightbox [hidden]{display:none!important}
+@media(max-width:1000px){.cinematic-hero.hero.shell{min-height:clamp(540px,calc(100svh - 76px),900px)}}
+@media(max-width:680px){.cinematic-hero.hero.shell{min-height:max(520px,calc(100svh - 72px))}.cinematic-hero .hero-slide{object-position:var(--mobile-focus,50% 50%)}.cinematic-hero .hero-copy{padding-bottom:52px}.cinematic-hero:after{background:linear-gradient(0deg,#171510e6 0%,#17151075 43%,#17151008 85%)}.album-section{padding-top:64px;padding-bottom:64px}.album-intro{font-size:13px;margin-bottom:23px}.album-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 5px}.album-cover.photo{aspect-ratio:3/4}.album-stack{top:6px;right:6px;width:23px;height:23px}.album-stack svg{width:16px;height:16px}.album-caption{padding-top:7px}.album-caption h3{font-size:clamp(14px,3.9vw,22px);letter-spacing:-.025em}.album-meta{font-size:9px;margin-top:4px}.album-number,.album-hover{display:none}.single-frame{grid-template-columns:1fr;gap:25px;padding-block:55px}.single-copy .lead{margin-top:12px}.single-frame .single-image.photo{aspect-ratio:4/5;max-height:600px}.album-lightbox.lightbox{padding:12px;max-height:94dvh}.album-lightbox .viewer-figure>img{height:min(53dvh,550px)}.viewer-thumb{flex-basis:43px;width:43px;height:49px}}
+@media(prefers-reduced-motion:reduce){.cinematic-hero .hero-slide,.album-cover img,.album-hover{transition:none}}
+
+/* V10 / Always-visible awards and recognition. */
+.award-band{background:var(--paper);border-block:1px solid var(--line)}
+.award-emblem{display:grid;place-items:center;width:58px;height:58px;border:1px solid var(--line);border-radius:50%;color:var(--accent);margin-bottom:24px}
+.award-emblem svg{width:34px;height:34px}
+.award-frame .award-image.photo{aspect-ratio:4/5;background:var(--bg);border:1px solid var(--line)}
+.award-frame .award-image img{object-fit:contain}
+.award-frame .single-copy .lead{max-width:34ch}
+@media(max-width:680px){.award-emblem{width:46px;height:46px;margin-bottom:18px}.award-emblem svg{width:27px;height:27px}.award-frame{gap:25px}}
+
+/* V11: tighter editorial rhythm across every page. Keep photos and typography intact. */
+:root {
+  --space: clamp(32px, 3.4vw, 52px);
+  --section-pad: clamp(32px, 3vw, 48px);
+  --intro-top: clamp(28px, 3vw, 44px);
+  --intro-bottom: clamp(20px, 2vw, 30px);
+}
+.page-intro {
+  padding-top: var(--intro-top);
+  padding-bottom: var(--intro-bottom);
+  gap: clamp(18px, 2.4vw, 34px);
+}
+.page-intro .eyebrow { margin-bottom: 14px; }
+.page-intro .lead { padding-bottom: 3px; }
+.album-section {
+  padding-top: var(--section-pad);
+  padding-bottom: var(--section-pad);
+}
+/* The portfolio intro and its album section are consecutive; avoid stacking two full section gaps. */
+.page-intro + .album-section { padding-top: 12px; }
+.album-section .section-head { margin-bottom: 10px; }
+.album-intro { margin-bottom: 24px; }
+.album-grid { row-gap: 26px; }
+.cinematic-hero .hero-copy { padding-bottom: clamp(32px, 4vw, 56px); }
+.single-frame {
+  padding-block: var(--section-pad);
+  column-gap: clamp(24px, 4vw, 64px);
+}
+.award-emblem { margin-bottom: 14px; }
+.single-copy .eyebrow { margin-bottom: 14px; }
+.single-copy .lead { margin-top: 14px; }
+.award-detail { margin-top: 12px; }
+.statement {
+  padding-block: var(--section-pad);
+  grid-template-columns: minmax(120px, 18%) minmax(0, 1fr);
+  gap: 16px 28px;
+}
+.statement-index { padding-top: 8px; }
+.about-band { padding-block: var(--section-pad); }
+.about-split { gap: clamp(24px, 4vw, 60px); }
+.about-split h2 { margin-bottom: 14px; }
+.about-split .text-link { margin-top: 16px; }
+.about-main, .reverse { padding-bottom: var(--section-pad); }
+.contact-grid { gap: clamp(24px, 3.5vw, 56px); padding-bottom: var(--section-pad); }
+.form { gap: 16px; padding: clamp(18px, 2.5vw, 32px); }
+.form .button { margin-top: 6px; }
+.package { gap: 14px; padding: clamp(20px, 2.5vw, 34px); }
+.faq { padding-top: var(--section-pad); }
+.faq h2 { margin-bottom: 18px; }
+.faq details { padding-block: 16px; }
+.invitation { padding-block: var(--section-pad); gap: 18px; }
+.footer-inner { min-height: 64px; }
+@media (max-width: 680px) {
+  :root { --space: 32px; --section-pad: 30px; --intro-top: 28px; --intro-bottom: 22px; }
+  .page-intro { gap: 14px; }
+  .page-intro .eyebrow { margin-bottom: 10px; }
+  .page-intro + .album-section { padding-top: 8px; }
+  .album-section .section-head { margin-bottom: 10px; }
+  .album-intro { margin-bottom: 18px; }
+  .album-grid { row-gap: 18px; }
+  .cinematic-hero .hero-copy { padding-bottom: 32px; }
+  .single-frame { gap: 18px; }
+  .award-emblem { margin-bottom: 12px; }
+  .single-copy .eyebrow { margin-bottom: 10px; }
+  .single-copy .lead { margin-top: 10px; }
+  .statement { grid-template-columns: 1fr; gap: 12px; }
+  .statement-index { padding-top: 0; }
+  .about-split { gap: 20px; }
+  .contact-grid { gap: 20px; }
+  .form { gap: 14px; padding: 18px; }
+  .invitation { gap: 12px; }
+  .footer-inner { min-height: 60px; }
+}
