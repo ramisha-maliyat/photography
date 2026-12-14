@@ -78,60 +78,83 @@
     schedule();
   }
 
-  // Retains the original lightbox styling, with per-album navigation and optional autoplay.
+  // Immersive story viewer. No counts, thumbnails or full-width control bar.
   const albums = qa('[data-album]'), zooms = qa('[data-zoom]');
   if (!albums.length && !zooms.length) return;
-  const box = document.createElement('dialog'); box.className = 'lightbox album-lightbox';
-  box.innerHTML = `<div class="lightbox-head"><div><span class="micro count"></span><h2 class="viewer-title"></h2></div><button type="button" class="icon-btn close" aria-label="Close">×</button></div><figure class="viewer-figure"><img alt="" decoding="async"><p class="viewer-message" role="status" hidden></p><figcaption></figcaption></figure><div class="lightbox-controls"><button type="button" class="icon-btn prev" aria-label="Previous photograph">←</button><button type="button" class="viewer-play icon-btn" aria-label="Play slideshow">▶ <span></span></button><button type="button" class="icon-btn next" aria-label="Next photograph">→</button></div><div class="viewer-strip" aria-label="Photographs"></div>`;
+  const box = document.createElement('dialog');
+  box.className = 'lightbox album-lightbox story-viewer';
+  box.setAttribute('aria-labelledby', 'story-viewer-title');
+  box.innerHTML = `<header class="story-head"><div class="story-heading"><span class="story-kicker" aria-hidden="true">aunim.</span><h2 id="story-viewer-title" class="story-title"></h2></div><div class="story-tools"><button type="button" class="story-icon story-play" aria-label="Pause automatic playback"><svg class="pause-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg><svg class="play-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg></button><button type="button" class="story-icon story-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></header><div class="story-stage"><div class="story-photos"></div><p class="story-message" role="status" hidden></p><button class="story-tap story-prev" type="button" aria-label="Previous photograph"><span class="story-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></span></button><button class="story-tap story-next" type="button" aria-label="Next photograph"><span class="story-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></span></button></div><footer class="story-foot"><span class="story-hint"></span></footer>`;
   document.body.append(box);
-  const image = q('.viewer-figure img', box), message = q('.viewer-message', box), title = q('.viewer-title', box), count = q('.count', box), caption = q('figcaption', box), close = q('.close', box), prev = q('.prev', box), next = q('.next', box), play = q('.viewer-play', box), strip = q('.viewer-strip', box);
-  let items = [], index = 0, trigger, titleEn = '', titleDa = '', playing = false, timer;
+  const stage = q('.story-stage', box), photos = q('.story-photos', box), message = q('.story-message', box), title = q('.story-title', box), close = q('.story-close', box), prev = q('.story-prev', box), next = q('.story-next', box), play = q('.story-play', box), hint = q('.story-hint', box);
+  const interval = 4000;
+  let items = [], index = 0, trigger, titleEn = '', titleDa = '', playing = false, timer, requestId = 0, activeImage = null, loading = false, preload = null, ignoreClickUntil = 0;
   const itemText = item => tr(item.en || '', item.da || item.en || '');
+  const multiple = () => items.length > 1;
+  const wrap = n => (n % items.length + items.length) % items.length;
   function paint() {
-    const item = items[index];
-    label(box, 'Photograph viewer', 'Billedvisning'); label(close, 'Close', 'Luk');
-    label(prev, 'Previous photograph', 'Forrige fotografi'); label(next, 'Next photograph', 'Næste fotografi');
-    label(play, playing ? 'Pause slideshow' : 'Play slideshow', playing ? 'Sæt diasshow på pause' : 'Afspil diasshow');
-    play.setAttribute('aria-pressed', String(playing));
-    play.firstChild.textContent = playing ? 'Ⅱ ' : '▶ ';
-    q('span', play).textContent = playing ? tr('Pause', 'Pause') : tr('Slideshow', 'Diasshow');
-    title.textContent = tr(titleEn, titleDa); count.textContent = `${index + 1} / ${items.length}`;
-    if (item) { image.alt = itemText(item); caption.textContent = itemText(item); }
+    title.textContent = tr(titleEn, titleDa);
+    label(close, 'Close story', 'Luk fortælling');
+    label(prev, 'Previous photograph', 'Forrige fotografi');
+    label(next, 'Next photograph', 'Næste fotografi');
+    label(play, playing ? 'Pause automatic playback' : 'Resume automatic playback', playing ? 'Sæt automatisk afspilning på pause' : 'Fortsæt automatisk afspilning');
+    play.dataset.playing = String(playing);
+    prev.hidden = next.hidden = play.hidden = !multiple();
+    hint.textContent = multiple() ? tr('Swipe or tap either side', 'Stryg eller tryk på en af siderne') : '';
     message.textContent = tr('This photograph is not available.', 'Dette fotografi er ikke tilgængeligt.');
-    const single = items.length < 2; prev.disabled = next.disabled = play.disabled = single;
-    q('.lightbox-controls', box).hidden = single; strip.hidden = single;
-    label(strip, 'Photographs', 'Fotografier');
-    qa('button', strip).forEach((b, i) => {
-      label(b, `Photograph ${i + 1}: ${itemText(items[i])}`, `Fotografi ${i + 1}: ${itemText(items[i])}`);
-      b.setAttribute('aria-current', String(i === index));
-    });
+    if (activeImage && activeImage.dataset.itemIndex) activeImage.alt = itemText(items[Number(activeImage.dataset.itemIndex)]);
   }
   function schedule() {
     clearTimeout(timer);
-    if (playing && box.open && !document.hidden) timer = setTimeout(() => show(index + 1), 4000);
+    if (playing && multiple() && box.open && !document.hidden && !loading) timer = setTimeout(() => show(index + 1), interval);
+  }
+  function preloadNext() {
+    if (!multiple() || !box.open) return;
+    preload = new Image();
+    preload.src = items[wrap(index + 1)].file;
   }
   function show(n) {
-    if (!items.length) return;
-    index = (n % items.length + items.length) % items.length;
-    const item = items[index];
-    message.hidden = true; image.hidden = false; image.src = item.file;
-    paint();
-    const selected = strip.children[index];
-    if (selected && strip.clientWidth > 0) strip.scrollLeft = Math.max(0, selected.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + selected.clientWidth / 2);
-    schedule();
+    if (!items.length || !box.open) return;
+    clearTimeout(timer);
+    index = wrap(n);
+    const token = ++requestId, itemIndex = index, item = items[index];
+    loading = true;
+    message.hidden = true;
+    if (activeImage?.dataset.itemIndex === String(index)) { loading = false; schedule(); return; }
+    const img = new Image();
+    img.className = 'story-image'; img.alt = itemText(item); img.decoding = 'async'; img.draggable = false;
+    img.dataset.itemIndex = String(itemIndex);
+    function ready() {
+      if (token !== requestId || !box.open) return;
+      const old = activeImage;
+      // The previous image stays visible until the new photograph has loaded.
+      // Remove older layers during rapid manual browsing.
+      qa('.story-image', photos).forEach(node => { if (node !== old) node.remove(); });
+      photos.append(img); activeImage = img; loading = false;
+      img.getBoundingClientRect(); // Establish initial opacity before fading in.
+      img.classList.add('is-current');
+      if (old) {
+        old.classList.remove('is-current'); old.setAttribute('aria-hidden', 'true'); old.alt = '';
+        setTimeout(() => { if (old !== activeImage) old.remove(); }, 650);
+      }
+      img.alt = itemText(item); paint(); preloadNext(); schedule();
+    }
+    img.onload = ready;
+    img.onerror = () => {
+      if (token !== requestId || !box.open) return;
+      loading = false;
+      if (activeImage) { activeImage.remove(); activeImage = null; }
+      message.hidden = false; preloadNext(); schedule();
+    };
+    img.src = item.file;
   }
-  image.addEventListener('error', () => { image.hidden = true; message.hidden = false; });
-  image.addEventListener('load', () => { image.hidden = false; message.hidden = true; });
-  function open(list, start, source, en, da) {
-    if (!list.length) return;
-    items = list; trigger = source; titleEn = en; titleDa = da; playing = false;
-    strip.replaceChildren(...list.map((item, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'viewer-thumb';
-      const img = document.createElement('img'); img.src = item.file; img.alt = ''; img.loading = 'lazy';
-      img.addEventListener('error', () => img.hidden = true);
-      b.append(img); b.addEventListener('click', () => show(i)); return b;
-    }));
-    box.showModal(); show(start); close.focus(); document.dispatchEvent(new Event('aunim:viewer'));
+  function open(list, start, source, en, da, auto = true) {
+    if (!list.length || box.open) return;
+    items = list; trigger = source; titleEn = en; titleDa = da;
+    playing = auto && multiple() && !reduce.matches;
+    photos.replaceChildren(); activeImage = null; ignoreClickUntil = 0; loading = false;
+    box.showModal(); paint(); show(start); close.focus({ preventScroll: true });
+    document.dispatchEvent(new Event('aunim:viewer'));
   }
   function updateAlbumLabels() {
     albums.forEach(b => label(b, `Open album: ${b.dataset.titleEn}`, `Åbn album: ${b.dataset.titleDa}`));
@@ -146,22 +169,38 @@
     const launch = () => {
       if (!z.classList.contains('loaded')) return;
       const group = z.hasAttribute('data-single') ? [z] : zooms.filter(other => !other.hasAttribute('data-single'));
-      open(group.map(zoomItem), group.indexOf(z), z, z.dataset.titleEn || 'The single frame', z.dataset.titleDa || 'Det enkelte billede');
+      open(group.map(zoomItem), group.indexOf(z), z, z.dataset.titleEn || 'The single frame', z.dataset.titleDa || 'Det enkelte billede', false);
     };
     z.addEventListener('click', launch);
     z.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); launch(); } });
   });
   close.addEventListener('click', () => box.close());
-  prev.addEventListener('click', () => show(index - 1)); next.addEventListener('click', () => show(index + 1));
+  function tap(e, delta) {
+    if (performance.now() < ignoreClickUntil && e.detail !== 0) return;
+    if (multiple()) show(index + delta);
+  }
+  prev.addEventListener('click', e => tap(e, -1));
+  next.addEventListener('click', e => tap(e, 1));
   play.addEventListener('click', () => { playing = !playing; paint(); schedule(); });
-  box.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); show(index + (e.key === 'ArrowRight' ? 1 : -1)); } });
-  box.addEventListener('click', e => { if (e.target === box) { const r = box.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close(); } });
-  box.addEventListener('close', () => { playing = false; clearTimeout(timer); trigger?.focus(); document.dispatchEvent(new Event('aunim:viewer')); });
+  box.addEventListener('keydown', e => {
+    if (multiple() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault(); show(index + (e.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+  box.addEventListener('close', () => {
+    playing = false; loading = false; ++requestId; clearTimeout(timer);
+    photos.replaceChildren(); activeImage = null; preload = null;
+    trigger?.focus({ preventScroll: true }); document.dispatchEvent(new Event('aunim:viewer'));
+  });
   document.addEventListener('visibilitychange', schedule);
   document.addEventListener('aunim:language', updateAlbumLabels);
   const motionChanged = e => { if (e.matches) { playing = false; if (box.open) paint(); schedule(); } };
   if (reduce.addEventListener) reduce.addEventListener('change', motionChanged);
   else if (reduce.addListener) reduce.addListener(motionChanged);
-  watchSwipe(q('.viewer-figure', box), delta => show(index + delta));
+  watchSwipe(stage, delta => {
+    if (!multiple()) return;
+    ignoreClickUntil = performance.now() + 500;
+    show(index + delta);
+  });
   updateAlbumLabels();
 })();

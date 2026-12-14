@@ -68,7 +68,15 @@ WEDDINGS=configured_weddings()
 AWARD=award_image()
 
 def e(s):return escape(str(s),quote=True)
-def asset_url(path):return quote(path,safe="/")
+def asset_url(path):
+ # Preserve the owner's filename case on case-sensitive hosts (Vercel).
+ target=ROOT/path
+ if not target.is_file():
+  parent=target.parent
+  if parent.is_dir():
+   matches=[p for p in parent.iterdir() if p.is_file() and p.name.casefold()==target.name.casefold()]
+   if len(matches)==1: path=matches[0].relative_to(ROOT).as_posix()
+ return quote(path,safe="/")
 def t(en,da,tag='span',cls=''):
  return f'<{tag}'+(f' class="{cls}"' if cls else '')+f' data-da="{e(da)}" data-en="{e(en)}">{e(en)}</{tag}>'
 def link(h,en,da,cls='text-link'):
@@ -78,13 +86,19 @@ brand=f'<a class="brand" href="index.html" aria-label="Aunim Photography">{mark}
 navs=[('index','Home','Forside'),('portfolio','Portfolio','Portefølje'),('prices','Sessions','Fotografering'),('about','About','Om'),('contact','Contact','Kontakt')]
 def nav(page):
  return ''.join(f'<a href="{p}.html"'+(' aria-current="page"' if p==page else '')+f'>{t(en,da)}<span class="nav-dot" aria-hidden="true"></span></a>' for p,en,da in navs)
+def header_tools(close=False):
+ toggle = '<button class="icon-btn drawer-close" type="button" aria-label="Close navigation"><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m7 5 14 14M21 5 7 19"/></svg></button>' if close else '<button class="icon-btn menu-toggle" aria-label="Open navigation" aria-controls="drawer" aria-expanded="false" type="button"><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h24M10 16h16"/></svg></button>'
+ return f'<div class="tools"><div class="languages" aria-label="Language" role="group"><button data-lang="en" type="button">EN</button><span>/</span><button data-lang="da" type="button">DA</button></div><button class="icon-btn theme-toggle" aria-label="Switch theme" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path class="moon" d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g></svg></button>{toggle}</div>'
+def drawer_markup(page):
+ links=''.join(f'<a class="drawer-link" href="{p}.html"'+(' aria-current="page"' if p==page else '')+f'>{t(en,da)}</a>' for p,en,da in navs)
+ return f'<dialog id="drawer" class="drawer" aria-label="Navigation"><div class="shell header-inner drawer-top">{brand}{header_tools(True)}</div><div class="shell drawer-body"><nav class="drawer-nav" aria-label="Mobile navigation">{links}</nav></div></dialog>'
 def header(page):
- return f'''<a class="skip" href="#main">{t('Skip to content','Gå til indhold')}</a><header class="header"><div class="shell header-inner">{brand}<nav class="desktop-nav" aria-label="Main navigation">{nav(page)}</nav><div class="tools"><div class="languages" aria-label="Language" role="group"><button data-lang="en" type="button">EN</button><span>/</span><button data-lang="da" type="button">DA</button></div><button class="icon-btn theme-toggle" aria-label="Switch theme" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path class="moon" d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g></svg></button><button class="icon-btn menu-toggle" aria-label="Open navigation" aria-controls="drawer" aria-expanded="false" type="button"><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h24M10 16h16"/></svg></button></div></div></header><dialog id="drawer" class="drawer" aria-label="Navigation"><div class="drawer-top">{brand}<button class="icon-btn drawer-close" type="button" aria-label="Close navigation"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.4"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div><nav class="drawer-nav" aria-label="Mobile navigation">{nav(page)}</nav><div class="drawer-bottom">{mark}<div class="drawer-rule"></div></div></dialog>'''
+ return f'<a class="skip" href="#main">{t("Skip to content","Gå til indhold")}</a><header class="header"><div class="shell header-inner">{brand}<nav class="desktop-nav" aria-label="Main navigation">{nav(page)}</nav>{header_tools()}</div></header>{drawer_markup(page)}'
 def footer():
  return f'<footer class="footer"><div class="shell footer-inner"><span>© <span data-year>2026</span> Aunim Photography</span><div class="footer-links"><a href="contact.html">{t("Contact","Kontakt")}</a><a data-contact="instagram" hidden>Instagram ↗</a><a href="#main" class="back-top">{t("Back to top","Til toppen")} ↑</a></div><span class="signature" aria-label="R signature">R</span></div></footer>'
 def page(key, title, desc, body):
  if key not in TARGETS: return
- (ROOT/f'{key}.html').write_text(f'''<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{e(desc)}"><meta name="color-scheme" content="light dark"><meta name="aunim-version" content="11"><title>{e(title)} | Aunim Photography</title><link rel="icon" href="images/favicon.svg" type="image/svg+xml"><script src="js/preferences.js"></script><link rel="stylesheet" href="css/site.css?v=11"><script defer src="js/config.js"></script><script defer src="js/inquiry-pdf.js"></script><script defer src="js/site.js"></script><script defer src="js/gallery.js?v=11"></script></head><body>{header(key)}<main id="main" tabindex="-1">{body}</main>{footer()}</body></html>''', encoding='utf-8')
+ (ROOT/f'{key}.html').write_text(f'''<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{e(desc)}"><meta name="color-scheme" content="light dark"><meta name="aunim-version" content="15"><title>{e(title)} | Aunim Photography</title><link rel="icon" href="images/favicon.svg" type="image/svg+xml"><script src="js/preferences.js"></script><link rel="stylesheet" href="css/site.css?v=15"><script defer src="js/config.js"></script><script defer src="js/inquiry-pdf.js"></script><script defer src="js/site.js?v=14"></script><script defer src="js/gallery.js?v=12"></script></head><body>{header(key)}<main id="main" tabindex="-1">{body}</main>{footer()}</body></html>''', encoding='utf-8')
 def photo(src,en,da,cls='',num='01',zoom=False):
  # The default CSS background appears until the owner's image loads.
  return f'''<figure class="photo {cls}" {'data-zoom' if zoom else ''}><div class="photo-art" aria-hidden="true"><div class="art-orbit"></div><div class="art-window"></div><div class="art-line"></div><span class="art-index">A / {e(num)}</span></div><span class="photo-placeholder">{t('Photograph to be added','Fotografi på vej')}</span><img data-src="{e(asset_url(src))}" data-alt-da="{e(da)}" data-alt-en="{e(en)}" alt="{e(en)}" {'fetchpriority="high"' if cls=='hero-image' else 'loading="lazy"'} decoding="async"></figure>'''
@@ -99,20 +113,23 @@ def hero_section():
  images=''.join(f'<img class="hero-slide{" is-active" if i==0 else ""}" src="{e(asset_url(x["file"]))}" alt="" aria-hidden="true" style="--focus:{e(x.get("position","50% 50%"))};--mobile-focus:{e(x.get("mobilePosition","50% 50%"))}" {"fetchpriority=high" if i==0 else "fetchpriority=low"} loading="eager" decoding="async">' for i,x in enumerate(slides))
  return f'''<section class="shell hero cinematic-hero" aria-label="Featured photographs"><div class="hero-visual" aria-hidden="true">{images}</div><div class="hero-copy">{t('Wedding & couple photography','Bryllups- og parfotografi','p','eyebrow')}<h1>{t('The day,','Dagen,')}<br>{t('as you lived it.','som I oplevede den.')}</h1><div class="hero-bottom">{t('The glances, the laughter and the little things that made the day yours.','Blikkene, latteren og de små ting, der gjorde dagen til jeres.','p','lead')}{link('#albums','Explore the stories','Se fortællingerne','button')}</div></div></section>'''
 
+def album_markup(items,name_en,name_da):
+ if not items:return ''
+ cover=items[0]; encoded=e(json.dumps(items,ensure_ascii=False,separators=(',',':')))
+ return f'''<article class="album-card"><button type="button" class="album-open" data-album="{encoded}" data-title-en="{e(name_en)}" data-title-da="{e(name_da)}" aria-label="{e('Open album: '+name_en)}"><span class="photo album-cover"><img data-src="{e(cover['file'])}" data-alt-en="{e(cover['en'])}" data-alt-da="{e(cover['da'])}" alt="{e(cover['en'])}" loading="lazy" decoding="async"></span><span class="album-caption">{t(name_en,name_da,'span','album-title')}<svg class="album-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></button></article>'''
+
 def album_card(album,i):
  catalog={x['file']:x for x in C['portfolio']}
  items=[catalog.get(x,{'file':x,'en':album['en'],'da':album['da']}) if isinstance(x,str) else x for x in album['photos']]
- if not items:return ''
  items=[{**item,'file':asset_url(item['file'])} for item in items]
- cover=items[0]; encoded=e(json.dumps(items,ensure_ascii=False,separators=(',',':')))
- name_en=album['en'];name_da=album['da']; n=len(items)
- return f'''<article class="album-card"><button type="button" class="photo album-cover" data-album="{encoded}" data-title-en="{e(name_en)}" data-title-da="{e(name_da)}" aria-label="{e('Open album: '+name_en)}"><img data-src="{e(cover['file'])}" data-alt-en="{e(cover['en'])}" data-alt-da="{e(cover['da'])}" alt="{e(cover['en'])}" loading="lazy" decoding="async"><span class="album-stack" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" width="15" height="15" rx="2"/><path d="M3 17V5a2 2 0 0 1 2-2h12"/></svg></span><span class="album-hover">{t('View album','Se album')} <span aria-hidden="true">↗</span></span></button><div class="album-caption"><div>{t(name_en,name_da,'h3')}<p class="album-meta">{t(f'{n} photograph' if n==1 else f'{n} photographs',f'{n} fotografi' if n==1 else f'{n} fotografier')}</p></div><span class="micro album-number">{i:02}</span></div></article>'''
+ return album_markup(items,album['en'],album['da'])
+
+def album_section_markup(cards,home):
+ more=link('portfolio.html','All stories','Alle fortællinger','text-link album-all-link') if home else ''
+ return f'''<section id="albums" class="shell work-section album-section"><div class="section-head"><div>{t('01 / The collection','01 / Samlingen','p','eyebrow')}{t('Stories in frames.','Fortællinger i billeder.','h2')}</div></div><div class="album-lead">{t('A collection of moments, honestly told.','En samling af øjeblikke, ærligt fortalt.','p','album-intro')}{more}</div><div class="album-grid">{cards}</div></section>'''
 
 def album_section(home):
- albums=WEDDINGS
- cards=''.join(album_card(a,i) for i,a in enumerate(albums,1))
- more=link('portfolio.html','View all albums','Se alle album') if home else ''
- return f'''<section id="albums" class="shell work-section album-section"><div class="section-head"><div>{t('01 / The collection','01 / Samlingen','p','eyebrow')}{t('Stories in frames.','Fortællinger i billeder.','h2')}</div>{more}</div>{t('Curated selections. Open any album to see the photographs, one by one.','Udvalgte samlinger. Åbn et album og se fotografierne ét ad gangen.','p','album-intro')}<div class="album-grid">{cards}</div></section>'''
+ return album_section_markup(''.join(album_card(a,i) for i,a in enumerate(WEDDINGS,1)),home)
 
 def single_frame():
  # Always render a dedicated recognition section, even before the owner supplies
