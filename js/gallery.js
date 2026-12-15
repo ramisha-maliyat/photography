@@ -5,26 +5,12 @@
   const tr = (en, da) => document.documentElement.lang === 'da' ? da : en;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const label = (node, en, da) => node.setAttribute('aria-label', tr(en, da));
-  function watchSwipe(node, onSwipe) {
-    let start = null;
-    node.addEventListener('touchstart', e => {
-      start = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
-    }, { passive: true });
-    node.addEventListener('touchend', e => {
-      if (!start || !e.changedTouches.length) { start = null; return; }
-      const dx = e.changedTouches[0].clientX - start[0], dy = e.changedTouches[0].clientY - start[1];
-      start = null;
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) onSwipe(dx < 0 ? 1 : -1);
-    }, { passive: true });
-    node.addEventListener('touchcancel', () => { start = null; }, { passive: true });
-  }
-
   // Automatic background slideshow. No controls, counters or dots.
   // All local slides have real src attributes, so the browser can preload them.
   const hero = q('.cinematic-hero');
   if (hero) {
     const slides = qa('.hero-slide', hero);
-    const interval = 3200;
+    const interval = 2000;
     let index = 0, timer = null, inView = true;
     const canPlay = () => slides.length > 1 && inView && !document.hidden && !q('dialog[open]');
     const isReady = img => img.complete && img.naturalWidth > 0;
@@ -78,82 +64,189 @@
     schedule();
   }
 
-  // Immersive story viewer. No counts, thumbnails or full-width control bar.
+  // Immersive story viewer with a filmstrip for the current album.
   const albums = qa('[data-album]'), zooms = qa('[data-zoom]');
   if (!albums.length && !zooms.length) return;
   const box = document.createElement('dialog');
   box.className = 'lightbox album-lightbox story-viewer';
   box.setAttribute('aria-labelledby', 'story-viewer-title');
-  box.innerHTML = `<header class="story-head"><div class="story-heading"><span class="story-kicker" aria-hidden="true">aunim.</span><h2 id="story-viewer-title" class="story-title"></h2></div><div class="story-tools"><button type="button" class="story-icon story-play" aria-label="Pause automatic playback"><svg class="pause-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg><svg class="play-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg></button><button type="button" class="story-icon story-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></header><div class="story-stage"><div class="story-photos"></div><p class="story-message" role="status" hidden></p><button class="story-tap story-prev" type="button" aria-label="Previous photograph"><span class="story-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></span></button><button class="story-tap story-next" type="button" aria-label="Next photograph"><span class="story-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></span></button></div><footer class="story-foot"><span class="story-hint"></span></footer>`;
+  box.innerHTML = `<header class="story-head"><div class="story-heading"><span class="story-kicker" aria-hidden="true">Framed By Mahdiuzzaman Aunim</span><h2 id="story-viewer-title" class="story-title"></h2></div><div class="story-tools"><button type="button" class="story-icon story-play" aria-label="Pause automatic playback"><svg class="pause-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg><svg class="play-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg></button><button type="button" class="story-icon story-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></header><div class="story-stage"><div class="story-photos"></div><p class="story-message" role="status" hidden></p><button class="story-tap story-prev" type="button" aria-label="Previous photograph"><span class="story-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></span></button><button class="story-tap story-next" type="button" aria-label="Next photograph"><span class="story-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></span></button></div><footer class="story-foot"><div class="story-thumbs" role="group" aria-label="Album photographs" hidden></div><span class="story-hint"></span></footer>`;
   document.body.append(box);
-  const stage = q('.story-stage', box), photos = q('.story-photos', box), message = q('.story-message', box), title = q('.story-title', box), close = q('.story-close', box), prev = q('.story-prev', box), next = q('.story-next', box), play = q('.story-play', box), hint = q('.story-hint', box);
-  const interval = 4000;
-  let items = [], index = 0, trigger, titleEn = '', titleDa = '', playing = false, timer, requestId = 0, activeImage = null, loading = false, preload = null, ignoreClickUntil = 0;
+  const stage = q('.story-stage', box), photos = q('.story-photos', box), message = q('.story-message', box), title = q('.story-title', box), close = q('.story-close', box), prev = q('.story-prev', box), next = q('.story-next', box), play = q('.story-play', box), hint = q('.story-hint', box), thumbs = q('.story-thumbs', box);
+  const interval = 4000, loadTimeout = 15000, fadeDuration = 450;
+  let items = [], index = 0, trigger, titleEn = '', titleDa = '', playing = false;
+  let timer, loadTimer, requestId = 0, activeImage = null, pendingImage = null;
+  let loading = false, preload = null, ignoreClickUntil = 0, gesture = null;
+  let thumbnailButtons = [], failed = new Set(), messageKind = '';
   const itemText = item => tr(item.en || '', item.da || item.en || '');
   const multiple = () => items.length > 1;
   const wrap = n => (n % items.length + items.length) % items.length;
+  const displayedIndex = () => activeImage ? Number(activeImage.dataset.itemIndex) : -1;
+
+  function setMessage(kind = '') {
+    messageKind = kind;
+    message.hidden = !kind;
+    message.textContent = kind === 'loading'
+      ? tr('Loading photograph…', 'Indlæser fotografi…')
+      : kind === 'error'
+        ? tr('This photograph could not be loaded. Try another or select it again.', 'Dette fotografi kunne ikke indlæses. Prøv et andet, eller vælg det igen.')
+        : '';
+  }
+
   function paint() {
     title.textContent = tr(titleEn, titleDa);
     label(close, 'Close story', 'Luk fortælling');
     label(prev, 'Previous photograph', 'Forrige fotografi');
     label(next, 'Next photograph', 'Næste fotografi');
     label(play, playing ? 'Pause automatic playback' : 'Resume automatic playback', playing ? 'Sæt automatisk afspilning på pause' : 'Fortsæt automatisk afspilning');
+    label(thumbs, 'Album photographs', 'Albumfotografier');
     play.dataset.playing = String(playing);
-    prev.hidden = next.hidden = play.hidden = !multiple();
+    prev.hidden = next.hidden = play.hidden = thumbs.hidden = !multiple();
     hint.textContent = multiple() ? tr('Swipe or tap either side', 'Stryg eller tryk på en af siderne') : '';
-    message.textContent = tr('This photograph is not available.', 'Dette fotografi er ikke tilgængeligt.');
-    if (activeImage && activeImage.dataset.itemIndex) activeImage.alt = itemText(items[Number(activeImage.dataset.itemIndex)]);
+    if (activeImage) activeImage.alt = itemText(items[displayedIndex()]);
+    setMessage(messageKind);
+    thumbnailButtons.forEach((button, i) => {
+      const unavailable = failed.has(i);
+      const suffix = unavailable ? ' — unavailable, select to retry' : '';
+      const suffixDa = unavailable ? ' — ikke tilgængeligt, vælg for at prøve igen' : '';
+      label(button, `Photograph ${i + 1} of ${items.length}: ${items[i].en || ''}${suffix}`, `Fotografi ${i + 1} af ${items.length}: ${items[i].da || items[i].en || ''}${suffixDa}`);
+      button.classList.toggle('is-unavailable', unavailable);
+      button.classList.toggle('is-pending', loading && i === index);
+      if (i === displayedIndex()) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
   }
+
+  function revealThumbnail(i, smooth = true) {
+    const button = thumbnailButtons[i];
+    if (!button || thumbs.hidden) return;
+    const stripRect = thumbs.getBoundingClientRect(), rect = button.getBoundingClientRect();
+    // Move only the horizontal strip, never the page or full-screen dialog.
+    if (rect.left >= stripRect.left + 4 && rect.right <= stripRect.right - 4) return;
+    const left = thumbs.scrollLeft + rect.left - stripRect.left - (thumbs.clientWidth - rect.width) / 2;
+    thumbs.scrollTo({ left, behavior: smooth && !reduce.matches ? 'smooth' : 'instant' });
+  }
+
+  function buildThumbnails() {
+    thumbs.replaceChildren();
+    thumbnailButtons = [];
+    thumbs.hidden = !multiple();
+    if (!multiple()) return;
+    const fragment = document.createDocumentFragment();
+    items.forEach((item, i) => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'story-thumb';
+      const img = document.createElement('img');
+      img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      img.fetchPriority = 'low'; img.draggable = false;
+      img.addEventListener('error', () => button.classList.add('thumb-image-error'));
+      img.addEventListener('load', () => button.classList.remove('thumb-image-error'));
+      img.src = item.file;
+      const number = document.createElement('span');
+      number.className = 'story-thumb-number'; number.textContent = String(i + 1);
+      number.setAttribute('aria-hidden', 'true');
+      button.append(img, number);
+      button.addEventListener('click', () => show(i));
+      thumbnailButtons.push(button); fragment.append(button);
+    });
+    thumbs.append(fragment); thumbs.scrollLeft = 0;
+    paint(); revealThumbnail(index, false);
+  }
+
+  function nextAvailable() {
+    for (let step = 1; step < items.length; step++) {
+      const candidate = wrap(index + step);
+      if (!failed.has(candidate) && candidate !== displayedIndex()) return candidate;
+    }
+    return -1;
+  }
+
   function schedule() {
     clearTimeout(timer);
-    if (playing && multiple() && box.open && !document.hidden && !loading) timer = setTimeout(() => show(index + 1), interval);
+    if (!playing || !multiple() || !box.open || document.hidden || loading) return;
+    const target = nextAvailable();
+    if (target < 0) { playing = false; paint(); return; }
+    timer = setTimeout(() => show(target), interval);
   }
+
   function preloadNext() {
     if (!multiple() || !box.open) return;
-    preload = new Image();
-    preload.src = items[wrap(index + 1)].file;
+    const target = nextAvailable();
+    if (target < 0) { preload = null; return; }
+    preload = new Image(); preload.fetchPriority = 'low'; preload.src = items[target].file;
   }
+
+  function cancelPending() {
+    clearTimeout(loadTimer);
+    ++requestId;
+    if (pendingImage) {
+      pendingImage.onload = pendingImage.onerror = null;
+      pendingImage = null;
+    }
+    loading = false;
+  }
+
   function show(n) {
     if (!items.length || !box.open) return;
-    clearTimeout(timer);
+    clearTimeout(timer); cancelPending();
     index = wrap(n);
-    const token = ++requestId, itemIndex = index, item = items[index];
-    loading = true;
-    message.hidden = true;
-    if (activeImage?.dataset.itemIndex === String(index)) { loading = false; schedule(); return; }
-    const img = new Image();
-    img.className = 'story-image'; img.alt = itemText(item); img.decoding = 'async'; img.draggable = false;
+    const token = requestId, itemIndex = index, item = items[index];
+    failed.delete(index);
+    setMessage();
+    if (displayedIndex() === index) {
+      paint(); revealThumbnail(index); preloadNext(); schedule(); return;
+    }
+    loading = true; paint(); revealThumbnail(index);
+    if (!activeImage) setMessage('loading');
+    const img = new Image(); pendingImage = img;
+    img.className = 'story-image'; img.alt = itemText(item); img.decoding = 'async';
+    img.fetchPriority = 'high'; img.draggable = false;
     img.dataset.itemIndex = String(itemIndex);
     function ready() {
       if (token !== requestId || !box.open) return;
+      cancelPending();
       const old = activeImage;
-      // The previous image stays visible until the new photograph has loaded.
-      // Remove older layers during rapid manual browsing.
       qa('.story-image', photos).forEach(node => { if (node !== old) node.remove(); });
-      photos.append(img); activeImage = img; loading = false;
-      img.getBoundingClientRect(); // Establish initial opacity before fading in.
+      // Keep the old photograph opaque beneath the incoming one until the fade ends.
+      if (old) {
+        old.classList.replace('is-current', 'is-leaving');
+        old.setAttribute('aria-hidden', 'true'); old.alt = '';
+      }
+      photos.append(img); activeImage = img;
+      img.getBoundingClientRect();
       img.classList.add('is-current');
       if (old) {
-        old.classList.remove('is-current'); old.setAttribute('aria-hidden', 'true'); old.alt = '';
-        setTimeout(() => { if (old !== activeImage) old.remove(); }, 650);
+        if (reduce.matches) old.remove();
+        else setTimeout(() => { if (old !== activeImage) old.remove(); }, fadeDuration + 50);
       }
-      img.alt = itemText(item); paint(); preloadNext(); schedule();
+      setMessage(); paint(); revealThumbnail(itemIndex); preloadNext(); schedule();
     }
-    img.onload = ready;
-    img.onerror = () => {
+    function unavailable() {
       if (token !== requestId || !box.open) return;
-      loading = false;
-      if (activeImage) { activeImage.remove(); activeImage = null; }
-      message.hidden = false; preloadNext(); schedule();
+      cancelPending(); failed.add(itemIndex);
+      // Never blank out a successfully displayed photograph when another fails.
+      setMessage('error'); paint(); preloadNext(); schedule();
+    }
+    img.onload = () => {
+      if (token !== requestId || !box.open) return;
+      if (typeof img.decode === 'function') img.decode().then(ready, unavailable);
+      else ready();
     };
+    img.onerror = unavailable;
+    loadTimer = setTimeout(unavailable, loadTimeout);
     img.src = item.file;
   }
+
   function open(list, start, source, en, da, auto = true) {
     if (!list.length || box.open) return;
     items = list; trigger = source; titleEn = en; titleDa = da;
     playing = auto && multiple() && !reduce.matches;
-    photos.replaceChildren(); activeImage = null; ignoreClickUntil = 0; loading = false;
-    box.showModal(); paint(); show(start); close.focus({ preventScroll: true });
+    index = wrap(start); failed = new Set(); thumbnailButtons = [];
+    cancelPending(); photos.replaceChildren(); thumbs.replaceChildren();
+    activeImage = null; preload = null; ignoreClickUntil = 0; gesture = null;
+    setMessage();
+    box.showModal();
+    paint(); show(index); buildThumbnails(); close.focus({ preventScroll: true });
     document.dispatchEvent(new Event('aunim:viewer'));
   }
   function updateAlbumLabels() {
@@ -181,15 +274,26 @@
   }
   prev.addEventListener('click', e => tap(e, -1));
   next.addEventListener('click', e => tap(e, 1));
-  play.addEventListener('click', () => { playing = !playing; paint(); schedule(); });
+  play.addEventListener('click', () => {
+    playing = !playing;
+    if (playing) failed.clear(); // Allow a new playback attempt after temporary network failures.
+    paint(); schedule();
+  });
   box.addEventListener('keydown', e => {
     if (multiple() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-      e.preventDefault(); show(index + (e.key === 'ArrowRight' ? 1 : -1));
+      e.preventDefault();
+      const target = wrap(index + (e.key === 'ArrowRight' ? 1 : -1));
+      const inStrip = thumbs.contains(document.activeElement);
+      show(target);
+      if (inStrip) thumbnailButtons[target]?.focus({ preventScroll: true });
     }
   });
   box.addEventListener('close', () => {
-    playing = false; loading = false; ++requestId; clearTimeout(timer);
-    photos.replaceChildren(); activeImage = null; preload = null;
+    // A queued close event must not clear a newly reopened viewer.
+    if (box.open) return;
+    playing = false; clearTimeout(timer); cancelPending();
+    photos.replaceChildren(); thumbs.replaceChildren(); thumbnailButtons = [];
+    activeImage = null; preload = null; gesture = null; setMessage();
     trigger?.focus({ preventScroll: true }); document.dispatchEvent(new Event('aunim:viewer'));
   });
   document.addEventListener('visibilitychange', schedule);
@@ -197,10 +301,23 @@
   const motionChanged = e => { if (e.matches) { playing = false; if (box.open) paint(); schedule(); } };
   if (reduce.addEventListener) reduce.addEventListener('change', motionChanged);
   else if (reduce.addListener) reduce.addListener(motionChanged);
-  watchSwipe(stage, delta => {
-    if (!multiple()) return;
-    ignoreClickUntil = performance.now() + 500;
-    show(index + delta);
+
+  // Pointer gestures are scoped to the large photograph, not the filmstrip.
+  // A completed swipe suppresses its synthetic click, preventing a double advance.
+  stage.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) { gesture = null; return; }
+    ignoreClickUntil = 0;
+    gesture = { id: e.pointerId, x: e.clientX, y: e.clientY };
   });
+  stage.addEventListener('pointerup', e => {
+    if (!gesture || gesture.id !== e.pointerId) return;
+    const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
+    gesture = null;
+    if (Math.abs(dx) > 12 || Math.abs(dy) > 12) ignoreClickUntil = performance.now() + 500;
+    if (multiple() && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      show(index + (dx < 0 ? 1 : -1));
+    }
+  });
+  stage.addEventListener('pointercancel', () => { gesture = null; });
   updateAlbumLabels();
 })();

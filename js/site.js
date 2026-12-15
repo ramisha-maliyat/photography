@@ -92,6 +92,37 @@ if(form){
  summary.replaceChildren(...rows.map(([k,v],i)=>{const row=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');row.className='summary-row'+(entries[i][0]==='message'?' wide':'');a.textContent=k;b.textContent=v;row.append(a,b);return row}));
  payload=Object.fromEntries(entries.map(([k,v])=>[k,v.trim()]));payload.session=select.selectedOptions[0].textContent;payload.language=root.lang;messageText=l('Hello Aunim, I would like to inquire about photography.','Hej Aunim, jeg vil gerne høre om fotografering.')+'\n\n'+rows.map(([k,v])=>k+': '+v).join('\n')+'\n\n'+l('Thank you!','Tak!');submitted=false;deliveryStatus.textContent='';copyFallback.hidden=true;$('.draft-chip').textContent=l('DRAFT / NOT SENT','KLADDE / IKKE SENDT');const note=$('.inquiry-note span');if(note)note.textContent=l('Nothing has been sent yet. Choose a contact method below, or keep a copy for yourself.','Intet er sendt endnu. Vælg en kontaktmetode nedenfor, eller gem en kopi.');configureDelivery();status.textContent='';trigger=document.activeElement;modal.showModal();$('.modal-close').focus();});
  $('.modal-close').onclick=$('#edit-inquiry').onclick=()=>{if(!sending)modal.close()};modal.addEventListener('cancel',e=>{if(sending)e.preventDefault()});modal.addEventListener('close',()=>trigger?.focus());
- $('#download').onclick=()=>{try{const blob=window.AunimInquiryPDF.create(rows,da());const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='aunim-photography-inquiry.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent=l('PDF prepared. Check your downloads.','PDF klar. Se dine downloads.')}catch(err){status.textContent=l('Could not prepare the PDF. Please try again.','PDF kunne ikke oprettes. Prøv igen.');console.error(err)}};
+ $('#download').onclick=()=>{try{const blob=window.AunimInquiryPDF.create(rows,da());const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='framed-by-mahdiuzzaman-aunim-inquiry.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent=l('PDF prepared. Check your downloads.','PDF klar. Se dine downloads.')}catch(err){status.textContent=l('Could not prepare the PDF. Please try again.','PDF kunne ikke oprettes. Prøv igen.');console.error(err)}};
 }
 language(root.lang);
+
+// Floating return-to-top control on every page, without jumping to #main.
+(() => {
+    const button = document.querySelector('.back-top');
+    const footer = document.querySelector('.footer');
+    if (!button || !footer) return;
+    button.classList.add('back-top-floating');
+    let frame = 0;
+    function update() {
+        frame = 0;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const visible = maxScroll > 0 && window.scrollY > Math.min(320, maxScroll * .5);
+        const footerRect = footer.getBoundingClientRect();
+        const footerVisible = Math.max(0, Math.min(footerRect.height, window.innerHeight - footerRect.top));
+        button.classList.toggle('is-visible', visible);
+        button.style.setProperty('--footer-visible', `${Math.round(footerVisible)}px`);
+    }
+    function requestUpdate() {
+        if (!frame) frame = requestAnimationFrame(update);
+    }
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    window.addEventListener('pageshow', requestUpdate);
+    document.addEventListener('aunim:language', requestUpdate);
+    button.addEventListener('click', event => {
+        event.preventDefault();
+        document.querySelector('.header .brand')?.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    });
+    update();
+})();
