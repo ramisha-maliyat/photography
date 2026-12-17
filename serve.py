@@ -38,7 +38,8 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
-        if unquote(urlsplit(self.path).path) in ('/', '/index.html', '/portfolio.html', '/about.html', '/prices.html', '/contact.html'):
+        path = unquote(urlsplit(self.path).path)
+        if path in ('/', '/index.html', '/portfolio.html', '/about.html', '/prices.html', '/contact.html') or (path.startswith('/story-') and path.endswith('.html') and '/' not in path[1:]):
             try:
                 rebuild()
             except (OSError, subprocess.CalledProcessError) as exc:

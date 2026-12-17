@@ -101,9 +101,13 @@ def header(page):
  return f'<a class="skip" href="#main">{t("Skip to content","Gå til indhold")}</a><header class="header"><div class="shell header-inner">{brand}<nav class="desktop-nav" aria-label="Main navigation">{nav(page)}</nav>{header_tools()}</div></header>{drawer_markup(page)}'
 def footer():
  return f'<footer class="footer"><div class="shell footer-inner"><span>© <span data-year>2026</span> Framed By Mahdiuzzaman Aunim</span><div class="footer-links"><a href="contact.html">{t("Contact","Kontakt")}</a><a data-contact="instagram" hidden>Instagram ↗</a><a href="#top" class="back-top">{t("Back to top","Til toppen","span","back-top-label")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></div><span class="signature" aria-label="R signature">R</span></div></footer>'
-def page(key, title, desc, body):
- if key not in TARGETS: return
- (ROOT/f'{key}.html').write_text(f'''<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{e(desc)}"><meta name="color-scheme" content="light dark"><meta name="aunim-version" content="18"><title>{e(title)} | Framed By Mahdiuzzaman Aunim</title><link rel="icon" href="images/favicon.svg" type="image/svg+xml"><script src="js/preferences.js"></script><link rel="stylesheet" href="css/site.css?v=18"><script defer src="js/config.js"></script><script defer src="js/inquiry-pdf.js?v=18"></script><script defer src="js/site.js?v=18"></script><script defer src="js/gallery.js?v=18"></script></head><body id="top">{header(key)}<main id="main" tabindex="-1">{body}</main>{footer()}</body></html>''', encoding='utf-8')
+def page(key, title, desc, body, story=False):
+ if not story and key not in TARGETS: return
+ story_style = '<link rel="stylesheet" href="css/story-gallery.css?v=2">' if story or key in ('index','portfolio') else ''
+ gallery_script = '' if story else '<script defer src="js/gallery.js?v=18"></script>'
+ if key in ('index','portfolio') and not story:
+  gallery_script += '<script defer src="js/story-viewer.js?v=1"></script>'
+ (ROOT/f'{key}.html').write_text(f'''<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{e(desc)}"><meta name="color-scheme" content="light dark"><meta name="aunim-version" content="18"><title>{e(title)} | Framed By Mahdiuzzaman Aunim</title><link rel="icon" href="images/favicon.svg" type="image/svg+xml"><script src="js/preferences.js"></script><link rel="stylesheet" href="css/site.css?v=18">{story_style}<script defer src="js/config.js"></script><script defer src="js/inquiry-pdf.js?v=18"></script><script defer src="js/site.js?v=18"></script>{gallery_script}</head><body id="top">{header("portfolio" if story else key)}<main id="main" tabindex="-1">{body}</main>{footer()}</body></html>''', encoding='utf-8')
 def photo(src,en,da,cls='',num='01',zoom=False):
  # The default CSS background appears until the owner's image loads.
  return f'''<figure class="photo {cls}" {'data-zoom' if zoom else ''}><div class="photo-art" aria-hidden="true"><div class="art-orbit"></div><div class="art-window"></div><div class="art-line"></div><span class="art-index">A / {e(num)}</span></div><span class="photo-placeholder">{t('Photograph to be added','Fotografi på vej')}</span><img data-src="{e(asset_url(src))}" data-alt-da="{e(da)}" data-alt-en="{e(en)}" alt="{e(en)}" {'fetchpriority="high"' if cls=='hero-image' else 'loading="lazy"'} decoding="async"></figure>'''
@@ -118,16 +122,44 @@ def hero_section():
  images=''.join(f'<img class="hero-slide{" is-active" if i==0 else ""}" src="{e(asset_url(x["file"]))}" alt="" aria-hidden="true" style="--focus:{e(x.get("position","50% 50%"))};--mobile-focus:{e(x.get("mobilePosition","50% 50%"))}" {"fetchpriority=high" if i==0 else "fetchpriority=low"} loading="eager" decoding="async">' for i,x in enumerate(slides))
  return f'''<section class="shell hero cinematic-hero" aria-label="Featured photographs"><div class="hero-visual" aria-hidden="true">{images}</div><div class="hero-copy">{t('Wedding & couple photography','Bryllups- og parfotografi','p','eyebrow')}<h1>{t('The day,','Dagen,')}<br>{t('as you lived it.','som I oplevede den.')}</h1><div class="hero-bottom">{t('The glances, the laughter and the little things that made the day yours.','Blikkene, latteren og de små ting, der gjorde dagen til jeres.','p','lead')}{link('#albums','Explore the stories','Se fortællingerne','button')}</div></div></section>'''
 
-def album_markup(items,name_en,name_da):
- if not items:return ''
- cover=items[0]; encoded=e(json.dumps(items,ensure_ascii=False,separators=(',',':')))
- return f'''<article class="album-card"><button type="button" class="album-open" data-album="{encoded}" data-title-en="{e(name_en)}" data-title-da="{e(name_da)}" aria-label="{e('Open album: '+name_en)}"><span class="photo album-cover"><img data-src="{e(cover['file'])}" data-alt-en="{e(cover['en'])}" data-alt-da="{e(cover['da'])}" alt="{e(cover['en'])}" loading="lazy" decoding="async"></span><span class="album-caption">{t(name_en,name_da,'span','album-title')}<svg class="album-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></button></article>'''
+def story_key(album_id):
+ # Stable, ASCII-only file names, even when the photo folder contains spaces,
+ # ampersands or non-Latin characters. Hash prevents slug collisions.
+ slug=re.sub(r'[^a-z0-9]+','-',album_id.lower()).strip('-')[:60] or 'album'
+ digest=hashlib.sha256(album_id.encode('utf-8')).hexdigest()[:12]
+ return f'story-{slug}-{digest}'
 
-def album_card(album,i):
+def album_markup(items,name_en,name_da,key):
+ if not items:return ''
+ cover=items[0]
+ encoded=e(json.dumps(items,ensure_ascii=False,separators=(',',':')))
+ # A normal page link remains the fallback when JavaScript is unavailable.
+ return f'''<article class="album-card"><a class="story-album-link" href="{e(key)}.html" data-story-photos="{encoded}" data-story-en="{e(name_en)}" data-story-da="{e(name_da)}" aria-label="{e('Open album: '+name_en)}"><span class="photo album-cover"><img src="{e(cover['file'])}" data-alt-en="{e(cover['en'])}" data-alt-da="{e(cover['da'])}" alt="{e(cover['en'])}" loading="lazy" decoding="async"></span><span class="album-caption">{t(name_en,name_da,'span','album-title')}<svg class="album-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></article>'''
+
+def album_items(album):
  catalog={x['file']:x for x in C['portfolio']}
  items=[catalog.get(x,{'file':x,'en':album['en'],'da':album['da']}) if isinstance(x,str) else x for x in album['photos']]
- items=[{**item,'file':asset_url(item['file'])} for item in items]
- return album_markup(items,album['en'],album['da'])
+ return [{**item,'file':asset_url(item['file'])} for item in items]
+
+def album_card(album,i):
+ return album_markup(album_items(album),album['en'],album['da'],story_key(album['id']))
+
+def write_story_page(album):
+ items=album_items(album)
+ key=story_key(album['id'])
+ photos=[]
+ for i,item in enumerate(items,1):
+  url=e(item['file'])
+  # Direct image URLs work without gallery JavaScript. The original photograph
+  # is also accessible as an ordinary link; the browser back button returns here.
+  loading='loading="eager" fetchpriority="high"' if i==1 else 'loading="lazy"'
+  alt_en=f"{item['en']} — {i}"
+  alt_da=f"{item['da']} — {i}"
+  photos.append(f'''<figure class="story-gallery-photo"><a href="{url}"><img src="{url}" alt="{e(alt_en)}" data-alt-en="{e(alt_en)}" data-alt-da="{e(alt_da)}" {loading} decoding="async"></a></figure>''')
+ body=intro('01 / The story','01 / Fortællingen',album['en'],album['da'],f"{len(items)} photograph{'s' if len(items)!=1 else ''}",f"{len(items)} fotografi{'er' if len(items)!=1 else ''}")
+ body+=f'''<section class="shell story-gallery-section"><div class="story-gallery-toolbar"><a class="text-link" href="portfolio.html#albums"><span aria-hidden="true">←</span>{t('All stories','Alle fortællinger')}</a>{t('Select a photograph to view it full size.','Vælg et fotografi for at se det i fuld størrelse.','p','fineprint')}</div><div class="story-gallery-grid">{''.join(photos)}</div><div class="story-gallery-end"><a class="button outline" href="portfolio.html#albums">{t('Back to all stories','Tilbage til alle fortællinger')}<span aria-hidden="true">↗</span></a></div></section>'''
+ page(key,album['en'],f"Wedding photographs — {album['en']}",body,story=True)
+ return key
 
 def album_section_markup(cards,home):
  more=link('portfolio.html','All stories','Alle fortællinger','text-link album-all-link') if home else ''
@@ -149,6 +181,8 @@ def single_frame():
  # file requires no HTML change and doesn't leave an outdated placeholder caption.
  return f'''<section id="awards" class="single-frame-band award-band" aria-labelledby="award-heading"><div class="shell single-frame award-frame"><div class="single-copy"><div class="award-emblem" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="24" cy="19" r="12"/><path d="m17 29-5 14 12-6 12 6-5-14M24 12l2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7Z"/></svg></div>{t('02 / Awards & recognition','02 / Priser og anerkendelse','p','eyebrow')}<h2 id="award-heading">{t(*heading)}</h2>{t('A single photograph, a special recognition.','Ét fotografi, en særlig anerkendelse.','p','lead')}{detail}</div>{pic}</div></section>'''
 
+STORY_KEYS=[write_story_page(album) for album in WEDDINGS]
+
 page('index','Wedding and couple photography','Framed By Mahdiuzzaman Aunim — weddings, couples and personal photographs.',hero_section()+album_section(True)+single_frame()+f'''<section class="shell statement"><div class="statement-index"><span class="dot"></span>{t('The intention','Intentionen')}</div><h2>{t('A photograph can hold','Et fotografi kan rumme')} <em>{t('what a day could not say.','det, dagen ikke kunne sige.')}</em></h2>{t('I look for the small exchanges, the in-between gestures and the atmosphere around them. The photographs are about the people first.','Jeg leder efter de små udvekslinger, bevægelserne indimellem og stemningen omkring dem. Billederne handler først og fremmest om menneskene.','p','lead')}</section><section class="about-band"><div class="shell about-split">{photo('images/aunim-portrait.jpg','Portrait of Aunim','Portræt af Aunim','portrait','A') }<div>{t('03 / Behind the photographs','03 / Bag billederne','p','eyebrow')}{t('An observer, before anything else.','En iagttager, før alt andet.','h2')}{t('I am Aunim. I make photographs with attention to people, their surroundings and the way they are together.','Jeg er Aunim. Jeg fotograferer med blik for mennesker, deres omgivelser og måden, de er sammen på.','p','lead')}{link('about.html','Meet Aunim','Mød Aunim')}</div></div></section>{cta()}''')
 page('portfolio','Portfolio','Explore wedding photographs, albums and a standalone frame.',intro('01 / Portfolio','01 / Portefølje','The collection.','Samlingen.','A collection of fleeting moments, told in photographs.','En samling af flygtige øjeblikke, fortalt i fotografier.')+album_section(False)+single_frame()+cta())
 page('about','About','Meet the photographer behind Framed By Mahdiuzzaman Aunim.',intro('02 / About','02 / Om','Looking, with care.','At se med omtanke.','Mahdiuzzaman Aunim / Photographer','Mahdiuzzaman Aunim / Fotograf')+f'<section class="shell about-split about-main">{photo("images/about-1.png","Portrait photograph","Portrætfotografi","portrait","01")}<div>{t("The person behind the lens","Personen bag kameraet","p","eyebrow")}{t("Space for the real things.","Plads til det ægte.","h2")}{t("My interest is in the way people inhabit a moment: a glance across a room, hands finding one another, the quiet just before a celebration begins. I want the photographs to feel connected to the people in them.","Jeg interesserer mig for den måde, mennesker er til stede i et øjeblik: et blik på tværs af rummet, hænder der finder hinanden, stilheden lige før en fest begynder. Jeg ønsker, at billederne føles forbundet med menneskene i dem.","p","lead")}</div></section><section class="shell about-split reverse">{photo("images/about-2.jpg","Photographic detail","Fotografisk detalje","portrait","02")}<div>{t("How I work","Sådan arbejder jeg","p","eyebrow")}{t("Direction when it helps. Room when it matters.","Vejledning når det hjælper. Plads når det betyder noget.","h2")}{t("We can plan the important parts together, leaving space for the day to take its own shape. My approach combines gentle guidance with observation.","Vi kan planlægge de vigtige dele sammen og give dagen plads til at finde sin egen form. Min tilgang kombinerer nænsom vejledning med observation.","p","lead")}</div></section>'+cta())
@@ -168,7 +202,7 @@ if "--publish" in sys.argv:
  out=ROOT/'dist'
  if out.exists(): shutil.rmtree(out)
  out.mkdir()
- for name in ('index','portfolio','about','prices','contact'):
+ for name in ('index','portfolio','about','prices','contact',*STORY_KEYS):
   shutil.copy2(ROOT/f'{name}.html',out/f'{name}.html')
  for name in ('css','js','images'):
   shutil.copytree(ROOT/name,out/name,ignore=shutil.ignore_patterns('.*','__MACOSX','Thumbs.db','Desktop.ini'))
